@@ -2,31 +2,18 @@
 
 import { createContext, useContext, useEffect, useRef } from "react";
 import Link from "next/link";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { BRAND_ORANGE } from "@/components/brand/logo";
 import { EASE } from "../motion-primitives";
 
 /**
  * Page-wide interactions for /platform/try-now, built to stay on the compositor:
- * - SmoothScroll: Lenis inertial scrolling (off under prefers-reduced-motion).
  * - PointerField + Parallax: the cursor drives spring-smoothed motion values, and only the
  *   Parallax layers transform. No CSS variables on big subtrees, no React re-renders.
  * - PauseOffscreen: pauses CSS loops inside it while it is off screen.
  * - SpotlightTracker: one rAF-throttled listener lighting `.tn-spotlight` cards.
  * - ScrollProgress, RevealHeading.
  */
-
-export function SmoothScroll() {
-  const reduce = useReducedMotion();
-  useEffect(() => {
-    if (reduce) return;
-    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: { offset: -80 }, autoRaf: true });
-    return () => lenis.destroy();
-  }, [reduce]);
-  return null;
-}
 
 /** Sets data-offscreen on the element while it is out of view; CSS pauses its animations. */
 function useOffscreenFlag(ref: React.RefObject<HTMLElement | null>) {
