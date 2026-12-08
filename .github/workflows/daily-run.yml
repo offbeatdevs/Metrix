@@ -15,9 +15,11 @@ jobs:
     steps:
       - name: Call the scheduler
         env:
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
         run: |
           test -n "$CRON_SECRET" || { echo "CRON_SECRET is not set"; exit 1; }
+          test -n "$SITE_URL" || { echo "NEXT_PUBLIC_SITE_URL is not set"; exit 1; }
           curl --fail-with-body --silent --show-error --max-time 900 \
-            -X POST "https://haylow.ai/api/cron/run-checks" \
+            -X POST "${SITE_URL%/}/api/cron/run-checks" \
             -H "Authorization: Bearer $CRON_SECRET"

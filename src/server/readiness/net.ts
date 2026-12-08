@@ -16,7 +16,7 @@ import net from "node:net";
 export const FETCH_TIMEOUT_MS = 5000;
 export const MAX_BODY_BYTES = 1_500_000;
 export const MAX_REDIRECTS = 3;
-export const USER_AGENT = "Haylow-Readiness/1.0 (+https://haylow.ai/tools/ai-visibility-checker)";
+export const USER_AGENT = "Metrix-Readiness/1.0 (+https://metrix-gamma-ten.vercel.app/tools/ai-visibility-checker)";
 
 const blocked = new net.BlockList();
 for (const [addr, prefix] of [

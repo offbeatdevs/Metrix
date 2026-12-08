@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/blog/service", () => ({
@@ -20,7 +21,7 @@ describe("RSS feed", () => {
     expect(xml).toContain('<rss version="2.0"');
     expect(xml).toContain("<title>Tom &amp; Jerry &lt;guide&gt;</title>");
     expect(xml).toContain("&quot;hi&quot; &amp; more");
-    expect(xml).toContain("<guid isPermaLink=\"true\">https://haylow.ai/blog/a-post</guid>");
+    expect(xml).toContain(`<guid isPermaLink="true">${SITE_URL}/blog/a-post</guid>`);
     expect(xml).toContain('rel="self"');
   });
 });
@@ -47,10 +48,9 @@ describe("public routes", () => {
 import { organizationNode } from "@/lib/seo";
 
 describe("organization schema", () => {
-  it("links the official LinkedIn and Instagram pages with clean addresses", () => {
+  it("links the Metrix repository", () => {
     const sameAs = organizationNode().sameAs as string[];
-    expect(sameAs).toContain("https://www.linkedin.com/company/haylow-ai/");
-    expect(sameAs).toContain("https://www.instagram.com/haylow.ai/");
+    expect(sameAs).toContain("https://github.com/offbeatdevs/Metrix");
     expect(sameAs.every((u) => !u.includes("?"))).toBe(true);
   });
 });

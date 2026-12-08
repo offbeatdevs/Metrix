@@ -5,18 +5,18 @@ Set these on your host. Never commit real values. Names only are listed here.
 ## Required
 | Variable | Notes |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://visibilityos.ai` |
+| `NEXT_PUBLIC_SITE_URL` | `https://metrix.example` |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project `dwwhndswqflrrsjybvlw` only |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never expose to the browser |
 | `OPENAI_API_KEY`, `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `PERPLEXITY_API_KEY`, `XAI_API_KEY` | Server only |
 | `GOOGLE_AI_MODE_API_URL`, `GOOGLE_AI_MODE_API_KEY`, `GOOGLE_AI_MODE_COST_USD` | Server only. Our search-data API for the Google AI Mode engine (off until set and the engine is activated) |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GSC_TOKEN_KEY` | Server only. Search Console login (read-only). Redirect URI `{SITE_URL}/api/gsc/callback`. `GSC_TOKEN_KEY` = 32 random bytes, base64; rotating it disconnects every brand (stored tokens can no longer be decrypted) |
 | `RESEND_API_KEY` | Server only |
-| `EMAIL_FROM` | `Metrix <hello@visibilityos.ai>` |
-| `STAFF_EMAILS` | `abrar.navalur@garageaistack.com,saurabh@garagecollective.agency,anjali@garagecollective.agency`. Main-app perks only (e.g. the run rate-limit exemption); does not open the control panel |
+| `EMAIL_FROM` | `Metrix <hello@metrix.example>` |
+| `STAFF_EMAILS` | Your staff email addresses, comma-separated. Main-app perks only (e.g. the run rate-limit exemption); does not open the control panel |
 | `ADMIN_PATH` | Control panel URL prefix, e.g. `hq-abc123`. The panel is served only at `/<value>` and its sign-in at `/<value>/login`; `/staff` returns 404. Server-only runtime value, never shipped to browsers. Defence in depth only: the control panel's own sign-in (accounts in the `staff_accounts` table, sessions signed with `ADMIN_SESSION_SECRET`) is the real protection and is enforced on every staff page and action. `NEXT_PUBLIC_ADMIN_PATH` still works as a deprecated fallback, but it is baked into browser JS: rename it and rebuild |
 | `ADMIN_SESSION_SECRET` | 32+ random characters; signs the control panel session cookie. Unset = control panel sign-in disabled. Rotating it signs everyone out of the panel |
-| `STAFF_NOTIFY_EMAIL` | `support@visibilityos.ai` |
+| `STAFF_NOTIFY_EMAIL` | `support@metrix.example` |
 | `CRON_SECRET` | Long random string. The scheduler sends it as a Bearer token |
 
 ## Optional
@@ -26,12 +26,12 @@ Set these on your host. Never commit real values. Names only are listed here.
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_CLARITY_PROJECT_ID` | Consent-gated analytics |
 | `NEXT_PUBLIC_SENTRY_DSN` | Sentry project `visibility-os-web`. Only reports from production builds |
 | `SENTRY_AUTH_TOKEN` | Build-time only (not runtime). Uploads source maps so error traces show real code. Create at Sentry > Settings > Auth Tokens with project:releases and org:read |
-| `SENTRY_ORG`, `SENTRY_PROJECT` | Build-time only. Override the Sentry org/project used for the source-map upload (defaults: `garage-productions-no` / `visibility-os-web`). Ignored when `SENTRY_AUTH_TOKEN` is unset |
+| `SENTRY_ORG`, `SENTRY_PROJECT` | Build-time only. Override the Sentry org/project used for the source-map upload. Ignored when `SENTRY_AUTH_TOKEN` is unset |
 | `INDEXNOW_KEY` | Search-engine pings on blog publish. Any 8 to 128 character hex string. Served at `/indexnow-key.txt` for verification |
 | `BLOG_AUTHOR_NAME`, `BLOG_AUTHOR_TITLE`, `BLOG_AUTHOR_URL` | Blog byline and BlogPosting `author`. Unset means the byline reads "Metrix editorial team" (an Organization) |
 | `BLOG_REVIEWER_NAME` | Optional. Shows "Reviewed by" on posts and adds `reviewedBy` to the JSON-LD |
 | `NEXT_PUBLIC_LEGAL_ENTITY`, `NEXT_PUBLIC_LEGAL_ADDRESS`, `NEXT_PUBLIC_GRIEVANCE_OFFICER`, `NEXT_PUBLIC_LEGAL_JURISDICTION` | Shown on legal pages and email footers |
-| `NEXT_PUBLIC_LEGAL_EMAIL`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_BILLING_EMAIL`, `NEXT_PUBLIC_SECURITY_EMAIL` | Default to legal@/support@/billing@/security@visibilityos.ai |
+| `NEXT_PUBLIC_LEGAL_EMAIL`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_BILLING_EMAIL`, `NEXT_PUBLIC_SECURITY_EMAIL` | Set to your own contact addresses before launch |
 | `WEB_SEARCH_MODE` | `on` or `off`. Default `off`. When `on`, every engine uses its official web search tool and answers carry sources. This raises the cost per answer, so switch it on only at cutover, after checking the Spend page |
 | `ANALYSIS_PRIMARY` | Which provider runs the answer analysis (mentions, sentiment, sources): `claude` (default) or `gemini`. The other is the fallback |
 | `GEO_RESTRICTION`, `GEO_ALLOWED_COUNTRIES` | Region gate. Default: India only. `GEO_RESTRICTION=off` disables |
@@ -39,7 +39,7 @@ Set these on your host. Never commit real values. Names only are listed here.
 
 ## Scheduler
 The daily job no longer runs checks. Nothing in the product runs on a timer: an AI run starts only when a customer clicks Run, and continues through `POST /api/runs/worker` (Bearer `CRON_SECRET`), which is called by the app itself, not by a schedule.
-A GitHub Actions workflow (`.github/workflows/daily-run.yml`) or your own crontab may still call `POST https://visibilityos.ai/api/cron/run-checks` once a day with header `Authorization: Bearer $CRON_SECRET`. It only does housekeeping: subscription lapses, payment and trial emails, and re-analysis. It spends no provider money.
+A GitHub Actions workflow (`.github/workflows/daily-run.yml`) or your own crontab may still call `POST https://metrix.example/api/cron/run-checks` once a day with header `Authorization: Bearer $CRON_SECRET`. It only does housekeeping: subscription lapses, payment and trial emails, and re-analysis. It spends no provider money.
 
 ## Spend controls
 Staff can set a monthly provider-spend cap and pause or resume all runs at `/<admin path>/spend`. Defaults come from the `app_settings` row `spend` (`{"monthly_cap_usd": 150, "paused": false}`). Alerts show at 50, 80 and 100 percent of the cap.
@@ -148,7 +148,7 @@ Credits belong to a **billing cycle anchored to the paid term**, not to the cale
 
 ## Free extras (entity facts, logos, autocomplete ideas)
 - **Migration:** apply `supabase/migrations/0057_free_extras.sql` before deploying. It adds `entity_lookups` (members can read their own brands' rows; only the server writes) and `suggest_cache` (server only). It is idempotent. The Entity Clarity page reads `entity_lookups`, so it needs the table.
-- **Wikipedia and Wikidata facts:** on the Entity Clarity page, "Check now" makes one server-side lookup to `en.wikipedia.org` and `www.wikidata.org` (fixed hosts, no redirects, 4 second timeout, `Haylow/1.0` user agent) and caches the result for 7 days. Only the brand name is sent. Ten lookups per user per hour. No key needed. A match is only a candidate for the customer to verify.
+- **Wikipedia and Wikidata facts:** on the Entity Clarity page, "Check now" makes one server-side lookup to `en.wikipedia.org` and `www.wikidata.org` (fixed hosts, no redirects, 4 second timeout, `Metrix/1.0` user agent) and caches the result for 7 days. Only the brand name is sent. Ten lookups per user per hour. No key needed. A match is only a candidate for the customer to verify.
 - **Logos:** brand, competitor and cited-domain logos are loaded by the visitor's browser from Google's favicon service (`www.google.com/s2/favicons`) with `referrerPolicy="no-referrer"` and a letter avatar fallback. The privacy page says so. The Report-Only CSP already allows `https:` images.
 - **`GOOGLE_SUGGEST` (default off):** set `GOOGLE_SUGGEST=on` to let the prompt suggestion panel use Google's autocomplete phrases as idea seeds. **Risk:** this is the unofficial, undocumented `suggestqueries.google.com` endpoint. It has no key, no SLA and no published terms for automated use, so Google may throttle, change or block it, and its use may be outside Google's terms. It is therefore off by default, server side only, cached for 14 days in `suggest_cache`, capped at 30 outbound lookups a minute across all customers, and the results are only seeds that the generator rewrites and validates. Leave it off if that risk is not acceptable.
 

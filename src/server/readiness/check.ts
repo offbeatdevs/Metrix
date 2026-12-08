@@ -42,7 +42,7 @@ export type ReadinessReport = {
 };
 
 export const BOT_PROTECTION_MESSAGE =
-  "We could not read this site because it blocks automated checks (a bot-protection challenge answered instead of the page). Nothing was scored. If you own the site, allow the Haylow-Readiness user agent in your firewall and check again.";
+  "We could not read this site because it blocks automated checks (a bot-protection challenge answered instead of the page). Nothing was scored. If you own the site, allow the Metrix-Readiness user agent in your firewall and check again.";
 
 /* ------------------------------------------------------------------ parsers */
 

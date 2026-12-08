@@ -8,7 +8,7 @@ import { breadcrumbNode, graph, organizationNode, webPageNode, websiteNode } fro
 
 export const metadata = {
   title: "About",
-  description: "Metrix is operated by Mobility Inclusive Private Limited in India to help brands measure how ChatGPT, Gemini, Claude, Perplexity and Grok mention them.",
+  description: "Metrix helps brands measure how ChatGPT, Gemini, Claude, Perplexity and Grok mention them.",
   alternates: { canonical: `${SITE_URL}/about` },
 };
 
@@ -20,7 +20,7 @@ export default function AboutPage() {
       url: `${SITE_URL}/about`,
       name: "About Metrix",
       description: metadata.description,
-      summary: "Metrix is operated by Mobility Inclusive Private Limited, New Delhi, India.",
+      summary: "Metrix tracks brand visibility in AI answers.",
     }),
     breadcrumbNode([
       { name: "Home", path: "/" },
@@ -36,8 +36,7 @@ export default function AboutPage() {
         <section>
           <h2>Where this comes from</h2>
           <p>
-            Metrix is operated by Mobility Inclusive Private Limited, a company registered in India
-            (New Delhi). The product is built for any customer to run independently, with their own data and
+            Metrix is built for any customer to run independently, with their own data and
             their own control over who can see it.
           </p>
         </section>

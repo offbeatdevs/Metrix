@@ -4,7 +4,6 @@ import { AppIcon, Wordmark } from "@/components/brand/logo";
 import { ReportLoader } from "@/features/marketing/components/free-report/report-loader";
 import { cleanDomain, nameFromDomain } from "@/features/marketing/components/free-report/teaser";
 import { GRAIN } from "@/features/marketing/components/free-report/textures";
-import { LogoMarquee } from "@/features/marketing/components/try-now/sections";
 
 /**
  * Reached from the domain field on /platform/get-a-free-brand-report: a short "setting up your report" sequence,
@@ -50,7 +49,6 @@ export default async function BrandReportPage(props: { searchParams: Promise<{ d
 
       {/* Same customer strip as /platform/try-now */}
       <div className="relative">
-        <LogoMarquee />
       </div>
 
       <footer className="relative py-8 text-center text-[13px] text-text-muted">© {new Date().getFullYear()} Metrix. All rights reserved.</footer>

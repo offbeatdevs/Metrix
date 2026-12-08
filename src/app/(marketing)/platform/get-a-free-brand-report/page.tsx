@@ -8,7 +8,6 @@ import { FREE_REPORT_FAQ } from "@/features/marketing/components/free-report/faq
 import {
   ReportEngineStrip,
 } from "@/features/marketing/components/free-report/sections";
-import { LogoMarquee } from "@/features/marketing/components/try-now/sections";
 import { ReportVsTracking } from "@/features/marketing/components/free-report/report-compare";
 import { ReportFinalCta } from "@/features/marketing/components/free-report/report-final-cta";
 import { ReportStack } from "@/features/marketing/components/free-report/report-stack";
@@ -66,7 +65,6 @@ export default async function FreeBrandReportPage() {
       <ReportOrbit />
       <ReportEngineStrip />
       <ReportStack />
-      <LogoMarquee />
       <ReportVsTracking />
       <ReportFaq />
       <ReportFinalCta isAuthenticated={isAuthenticated} />

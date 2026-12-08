@@ -13,7 +13,7 @@ import { brandActions, brandMetrics, brandPrompts, brandRuns, listBrands } from 
  */
 
 export const SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
-export const SERVER_INFO = { name: "haylow", title: SITE_NAME, version: "1.0.0" };
+export const SERVER_INFO = { name: "metrix", title: SITE_NAME, version: "1.0.0" };
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 export type RpcRequest = { jsonrpc: "2.0"; id?: string | number | null; method: string; params?: Record<string, unknown> };

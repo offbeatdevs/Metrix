@@ -18,7 +18,7 @@ begin
     return new;
   end if;
   if new.index_niche_id is distinct from old.index_niche_id or new.index_brand_id is distinct from old.index_brand_id then
-    raise exception 'The Brand Index industry is set by haylow.' using errcode = '42501';
+    raise exception 'The Brand Index industry is set by metrix.' using errcode = '42501';
   end if;
   return new;
 end $$;

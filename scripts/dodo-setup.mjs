@@ -76,7 +76,7 @@ for (const p of PLANS) {
       subscription_period_interval: "Year",
       trial_period_days: 0,
     },
-    metadata: { app: "haylow", key: p.env },
+    metadata: { app: "metrix", key: p.env },
   });
   saveEnv(p.env, created.product_id);
   console.log(`made  ${p.env} = ${created.product_id}`);
@@ -88,7 +88,7 @@ for (const a of ADDONS) {
     name: a.name,
     tax_category: "saas",
     price: { type: "one_time_price", currency: "USD", price: a.cents, purchasing_power_parity: false, tax_inclusive: false },
-    metadata: { app: "haylow", key: a.env },
+    metadata: { app: "metrix", key: a.env },
   });
   saveEnv(a.env, created.product_id);
   console.log(`made  ${a.env} = ${created.product_id}`);

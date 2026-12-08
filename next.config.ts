@@ -51,7 +51,6 @@ const nextConfig: NextConfig = {
       { source: "/tools/ai-readiness-checker", destination: "/tools/ai-visibility-checker", permanent: true },
       // The pricing comparison was published under the product's old name.
       { source: "/compare/visibility-os-pricing-india", destination: "/compare/metrix-pricing-india", permanent: true },
-      { source: "/compare/haylow-pricing-india", destination: "/compare/metrix-pricing-india", permanent: true },
       { source: "/compare/mentionindex-pricing-india", destination: "/compare/metrix-pricing-india", permanent: true },
       // Duplicate blog posts merged into one (see src/content/blog-redirects.ts).
       ...Object.entries(BLOG_REDIRECTS).map(([from, to]) => ({ source: `/blog/${from}`, destination: `/blog/${to}`, permanent: true })),
@@ -88,8 +87,8 @@ const nextConfig: NextConfig = {
 // so local dev and CI builds without the token are unchanged.
 export default process.env.SENTRY_AUTH_TOKEN
   ? withSentryConfig(nextConfig, {
-      org: process.env.SENTRY_ORG || "garage-productions-no",
-      project: process.env.SENTRY_PROJECT || "visibility-os-web",
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
       authToken: process.env.SENTRY_AUTH_TOKEN,
       silent: true,
       widenClientFileUpload: true,

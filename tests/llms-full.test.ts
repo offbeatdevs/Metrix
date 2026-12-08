@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/config/site";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/server/blog/service", () => ({
@@ -29,7 +30,7 @@ describe("llms-full.txt", () => {
     expect(res.headers.get("content-type")).toContain("text/plain");
     const text = await res.text();
     expect(text).toContain("## Sample post");
-    expect(text).toContain("URL: https://haylow.ai/blog/sample-post");
+    expect(text).toContain(`URL: ${SITE_URL}/blog/sample-post`);
     expect(text).toContain("### What is a sample?");
     expect(text).toContain("A sample is a small example.");
     expect(text).toContain("- Part: Detail.");

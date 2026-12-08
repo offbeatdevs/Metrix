@@ -1,5 +1,6 @@
 "use server";
 
+import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import { sendWelcomeEmail } from "@/server/email/messages";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -96,6 +97,7 @@ export async function signOut() {
 }
 
 export async function signInWithGoogle() {
+  if (!GOOGLE_SIGN_IN_ENABLED) redirect("/login");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",

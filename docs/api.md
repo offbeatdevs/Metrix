@@ -32,7 +32,7 @@ These match the app everywhere:
 
 ## Endpoints
 
-Base URL: `https://visibilityos.ai/api/v1`
+Base URL: `https://metrix-gamma-ten.vercel.app/api/v1`
 
 ### `GET /brands`
 The workspace's brands: `id`, `name`, `domain`, `country`, `created_at`.
@@ -55,8 +55,8 @@ Actions with `status`, `fix_type`, `prompt_ids`, `shipped_at` and `result`
 ## Example
 
 ```bash
-curl -H "Authorization: Bearer $VOS_KEY" "https://visibilityos.ai/api/v1/brands"
-curl -H "Authorization: Bearer $VOS_KEY" "https://visibilityos.ai/api/v1/brands/<brandId>/metrics?window=90"
+curl -H "Authorization: Bearer $VOS_KEY" "https://metrix-gamma-ten.vercel.app/api/v1/brands"
+curl -H "Authorization: Bearer $VOS_KEY" "https://metrix-gamma-ten.vercel.app/api/v1/brands/<brandId>/metrics?window=90"
 ```
 
 ## MCP server (AI assistants)
@@ -64,7 +64,7 @@ curl -H "Authorization: Bearer $VOS_KEY" "https://visibilityos.ai/api/v1/brands/
 The same data is available to AI assistants that support remote MCP servers (Claude, ChatGPT connectors,
 Cursor and others), using the same read-only API key.
 
-- URL: `https://visibilityos.ai/api/mcp` (Streamable HTTP, stateless, JSON responses)
+- URL: `https://metrix-gamma-ten.vercel.app/api/mcp` (Streamable HTTP, stateless, JSON responses)
 - Header: `Authorization: Bearer vos_...`
 - Tools (all read-only): `list_brands`, `get_brand_metrics`, `get_prompt_visibility`, `get_recent_runs`, `get_actions`
 
@@ -75,7 +75,7 @@ Example client configuration:
   "mcpServers": {
     "metrix": {
       "type": "http",
-      "url": "https://visibilityos.ai/api/mcp",
+      "url": "https://metrix-gamma-ten.vercel.app/api/mcp",
       "headers": { "Authorization": "Bearer vos_..." }
     }
   }

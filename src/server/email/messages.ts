@@ -202,15 +202,8 @@ export function sendClientInviteEmail(to: string, opts: { brand: string; from: s
  * Who hears about "Talk to us" upgrade requests from the billing page. UPGRADE_REQUEST_EMAILS
  * (comma-separated) replaces the list without a deploy of new code.
  */
-export const UPGRADE_REQUEST_RECIPIENTS = [
-  "abrar@garagecollective.agency",
-  "saurabh@garagecollective.agency",
-  "anjali@garagecollective.agency",
-];
-
 function upgradeRequestRecipients(): string[] {
-  const fromEnv = (process.env.UPGRADE_REQUEST_EMAILS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  return fromEnv.length ? fromEnv : UPGRADE_REQUEST_RECIPIENTS;
+  return (process.env.UPGRADE_REQUEST_EMAILS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
 }
 
 export function sendUpgradeRequestEmail(opts: {

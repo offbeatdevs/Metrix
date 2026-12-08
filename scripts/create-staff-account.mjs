@@ -1,7 +1,7 @@
 // Creates a control-panel account, or issues a fresh setup link for an existing one, straight in
 // the staff_accounts table (migration 0089). For the very first super admin, or to get back in when
 // no super admin can sign in. Everyone else is added from Security > Staff access in the panel.
-// Run: node --env-file=.env.local scripts/create-staff-account.mjs <id> [role] [--site https://haylow.ai]
+// Run: node --env-file=.env.local scripts/create-staff-account.mjs <id> [role] [--site https://metrix-gamma-ten.vercel.app]
 //
 // role: super_admin (default) | billing | content | support
 // An existing account keeps its id, gets the given role and loses its password until the new link is used.

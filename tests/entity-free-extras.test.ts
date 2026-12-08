@@ -128,7 +128,7 @@ describe("lookups use fixed hosts and fail safe", () => {
     expect(new URL(seen[1].url).hostname).toBe("www.wikidata.org");
     for (const s of seen) {
       expect(s.redirect).toBe("error");
-      expect(s.ua).toContain("Haylow");
+      expect(s.ua).toContain("Metrix");
     }
   });
 

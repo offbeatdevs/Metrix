@@ -23,7 +23,7 @@ describe("Slack delivery", () => {
 
   it("escapes Slack control characters and builds a fallback text", () => {
     expect(slackEscape("<@here> & co")).toBe("&lt;@here&gt; &amp; co");
-    const m = buildSlackMessage({ title: "Acme: changed", lines: ["No longer mentioned for <b>x</b>"], link: { label: "Open", url: "https://visibilityos.ai/x" } });
+    const m = buildSlackMessage({ title: "Acme: changed", lines: ["No longer mentioned for <b>x</b>"], link: { label: "Open", url: "https://metrix.example/x" } });
     expect(m.text).toContain("Acme: changed");
     expect(JSON.stringify(m.blocks)).toContain("&lt;b&gt;");
   });

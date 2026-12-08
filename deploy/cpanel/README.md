@@ -14,15 +14,15 @@ Optional Sentry source maps: `export SENTRY_AUTH_TOKEN=...` before building.
 
 ## 2. Create the app in cPanel
 1. cPanel -> **Setup Node.js App** -> **Create Application**.
-2. Node version 22 (or 20.9+), mode **Production**, application root `visibilityos`, application URL `haylow.ai`, startup file `app.js`.
+2. Node version 22 (or 20.9+), mode **Production**, application root `visibilityos`, application URL `metrix.example`, startup file `app.js`.
 3. Upload `visibilityos-cpanel.zip` into `~/visibilityos` with File Manager and **Extract** it there.
 4. Add every server-side variable from `docs/deploy-env.md` in **Environment variables** on that screen
    (service role key, AI provider keys, RESEND_API_KEY, EMAIL_FROM, STAFF_EMAILS, STAFF_NOTIFY_EMAIL, CRON_SECRET).
-   Also `NEXT_PUBLIC_SITE_URL=https://haylow.ai`.
+   Also `NEXT_PUBLIC_SITE_URL=https://metrix.example`.
 5. Click **Restart**. Open the site.
 
 ## 3. HTTPS
-cPanel -> **SSL/TLS Status** -> run AutoSSL for haylow.ai.
+cPanel -> **SSL/TLS Status** -> run AutoSSL for metrix.example.
 
 ## 4. India-only gate
 Put the domain behind **Cloudflare** (free plan, proxy on). The app reads Cloudflare's country header.
@@ -31,7 +31,7 @@ Without it there is no country header and the gate lets everyone in.
 ## 5. Daily job
 cPanel -> **Cron Jobs** -> add, daily at 21:30 server time (03:00 IST if the server is on UTC):
 ```
-30 21 * * * curl -fsS -m 900 -X POST https://haylow.ai/api/cron/run-checks -H "Authorization: Bearer YOUR_CRON_SECRET" > /dev/null 2>&1
+30 21 * * * curl -fsS -m 900 -X POST https://metrix.example/api/cron/run-checks -H "Authorization: Bearer YOUR_CRON_SECRET" > /dev/null 2>&1
 ```
 Check your server's timezone in cPanel and adjust the hour if it isn't UTC.
 
@@ -39,7 +39,7 @@ Check your server's timezone in cPanel and adjust the hour if it isn't UTC.
 
 Add a second job for Brand Index runs, every 10 minutes (one batch per call; keep it at 10 minutes or more):
 ```
-*/10 * * * * curl -fsS -m 320 -X POST https://haylow.ai/api/cron/brand-index -H "Authorization: Bearer YOUR_CRON_SECRET" -H "Content-Type: application/json" -d '{"action":"tick"}' > /dev/null 2>&1
+*/10 * * * * curl -fsS -m 320 -X POST https://metrix.example/api/cron/brand-index -H "Authorization: Bearer YOUR_CRON_SECRET" -H "Content-Type: application/json" -d '{"action":"tick"}' > /dev/null 2>&1
 ```
 
 ## 6. Updating

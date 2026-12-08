@@ -68,7 +68,7 @@ describe("admin session token", () => {
 
 describe("staff account rules", () => {
   it("normalizes login ids and rejects ones the table would refuse", () => {
-    expect(normalizeLoginId("  Jo@Haylow.ai ")).toBe("jo@haylow.ai");
+    expect(normalizeLoginId("  Jo@metrix.example ")).toBe("jo@metrix.example");
     expect(normalizeLoginId("ab")).toBeNull();
     expect(normalizeLoginId("has space")).toBeNull();
     expect(normalizeLoginId("a:b")).toBeNull();

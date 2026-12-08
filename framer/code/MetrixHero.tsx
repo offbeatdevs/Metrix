@@ -63,7 +63,7 @@ function DomainEntry({signupLink,storyLink,followAnswer}:{signupLink:string;stor
             field.current?.focus()
             return
         }
-        const next = new URL(signupLink || "https://haylow.ai/signup", window.location.href)
+        const next = new URL(signupLink || "https://metrix-gamma-ten.vercel.app/signup", window.location.href)
         next.searchParams.set("domain",host)
         window.location.assign(next.href)
     }
@@ -289,7 +289,7 @@ function SampleDashboard({storyLink,followAnswer}:{storyLink:string;followAnswer
  * @framerSupportedLayoutHeight auto
  * @framerIntrinsicWidth 1200
  */
-export default function MetrixHero({style, artwork, dashboard, storyLink="/#how-it-works",signupLink="https://haylow.ai/signup",showPreview=true}:Props) {
+export default function MetrixHero({style, artwork, dashboard, storyLink="/#how-it-works",signupLink="https://metrix-gamma-ten.vercel.app/signup",showPreview=true}:Props) {
     const titleId=React.useId()
     const preview=React.useRef<HTMLDivElement>(null)
     React.useEffect(()=>{
@@ -344,7 +344,7 @@ export default function MetrixHero({style, artwork, dashboard, storyLink="/#how-
 addPropertyControls(MetrixHero,{
     artwork:{type:ControlType.Image,title:"Landscape"},
     storyLink:{type:ControlType.Link,title:"Walkthrough",defaultValue:"/#how-it-works"},
-    signupLink:{type:ControlType.Link,title:"Sign up",defaultValue:"https://haylow.ai/signup"},
+    signupLink:{type:ControlType.Link,title:"Sign up",defaultValue:"https://metrix-gamma-ten.vercel.app/signup"},
     showPreview:{type:ControlType.Boolean,title:"Dashboard",defaultValue:true},
     dashboard:{type:ControlType.ComponentInstance,title:"Preview layer",hidden:props=>!props.showPreview}
 })

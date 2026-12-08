@@ -9,11 +9,9 @@ import { LANDING_FAQ } from "@/content/landing-faq";
 import {
   CapabilityShowcase,
   IndustryGrid,
-  LogoMarquee,
   PlatformGrid,
   RoleSections,
   StatQuote,
-  Testimonials,
   TryNowFinalCta,
   TryNowHero,
 } from "@/features/marketing/components/try-now/sections";
@@ -87,13 +85,11 @@ export default async function TryNowPage() {
       <SpotlightTracker />
       <LandingHeader isAuthenticated={isAuthenticated} />
       <TryNowHero isAuthenticated={isAuthenticated} />
-      <LogoMarquee />
       <RoleSections />
       <PlatformGrid />
       <StatQuote />
       <CapabilityShowcase />
       <IndustryGrid />
-      <Testimonials />
       <PlanFinder plans={planRows} />
       <Pricing plans={planRows} />
       <FaqExplorer items={FAQ_ITEMS} />

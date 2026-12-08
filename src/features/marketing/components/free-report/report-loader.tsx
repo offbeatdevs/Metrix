@@ -1,5 +1,6 @@
 "use client";
 
+import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -120,7 +121,8 @@ export function ReportLoader({ domain, name }: { domain: string; name: string })
 
 function AlmostReady({ domain, name }: { domain: string; name: string }) {
   const primary = useRef<HTMLButtonElement>(null);
-  useEffect(() => primary.current?.focus(), []);
+  const email = useRef<HTMLAnchorElement>(null);
+  useEffect(() => (primary.current ?? email.current)?.focus(), []);
 
   return (
     <motion.div className="fixed inset-0 z-50 grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
@@ -144,17 +146,20 @@ function AlmostReady({ domain, name }: { domain: string; name: string }) {
           Create your free account and we&apos;ll run the report for <span className="font-semibold text-text">{name}</span> on ChatGPT.
         </p>
 
-        <form action={signInWithGoogle} className="mt-7">
-          <button
-            ref={primary}
-            type="submit"
-            className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-paper text-[15px] font-semibold text-text transition-colors hover:bg-canvas"
-          >
-            <GoogleIcon />
-            Continue with Google
-          </button>
-        </form>
+        {GOOGLE_SIGN_IN_ENABLED && (
+          <form action={signInWithGoogle} className="mt-7">
+            <button
+              ref={primary}
+              type="submit"
+              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-paper text-[15px] font-semibold text-text transition-colors hover:bg-canvas"
+            >
+              <GoogleIcon />
+              Continue with Google
+            </button>
+          </form>
+        )}
         <Link
+          ref={email}
           href={`/signup?domain=${encodeURIComponent(domain)}`}
           className="group mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition-[filter] hover:brightness-110"
           style={{ backgroundColor: BLUE }}

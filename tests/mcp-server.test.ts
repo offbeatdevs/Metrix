@@ -41,7 +41,7 @@ describe("MCP server", () => {
 
   it("completes the handshake and negotiates the protocol version", async () => {
     const r = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
-    expect(r.result).toMatchObject({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "haylow" } });
+    expect(r.result).toMatchObject({ protocolVersion: "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "metrix" } });
     expect(negotiateVersion("1999-01-01")).toBe("2025-11-25");
     const note = await call({ jsonrpc: "2.0", method: "notifications/initialized" });
     expect(note.status).toBe(202);

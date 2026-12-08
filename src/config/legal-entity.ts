@@ -7,16 +7,16 @@ import { SITE_NAME } from "./site";
  */
 export const LEGAL = {
   product: SITE_NAME,
-  entity: process.env.NEXT_PUBLIC_LEGAL_ENTITY ?? "Mobility Inclusive Private Limited",
-  gstin: process.env.NEXT_PUBLIC_LEGAL_GSTIN ?? "09AAECI2046R3Z1",
-  address: process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "3/3, MCD Flat, Andrews Ganj, South Delhi, New Delhi, Delhi 110094, India",
-  email: process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "legal@haylow.ai",
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "info@haylow.ai",
-  billingEmail: process.env.NEXT_PUBLIC_BILLING_EMAIL ?? "billing@haylow.ai",
-  securityEmail: process.env.NEXT_PUBLIC_SECURITY_EMAIL ?? "security@haylow.ai",
-  grievanceOfficer: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "Ruby Rawat",
-  grievanceEmail: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? "ruby@garagecollective.agency",
-  jurisdiction: process.env.NEXT_PUBLIC_LEGAL_JURISDICTION ?? "Noida, Uttar Pradesh",
+  entity: process.env.NEXT_PUBLIC_LEGAL_ENTITY ?? "Metrix",
+  gstin: process.env.NEXT_PUBLIC_LEGAL_GSTIN ?? "",
+  address: process.env.NEXT_PUBLIC_LEGAL_ADDRESS ?? "",
+  email: process.env.NEXT_PUBLIC_LEGAL_EMAIL ?? "",
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "",
+  billingEmail: process.env.NEXT_PUBLIC_BILLING_EMAIL ?? "",
+  securityEmail: process.env.NEXT_PUBLIC_SECURITY_EMAIL ?? "",
+  grievanceOfficer: process.env.NEXT_PUBLIC_GRIEVANCE_OFFICER ?? "",
+  grievanceEmail: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? "",
+  jurisdiction: process.env.NEXT_PUBLIC_LEGAL_JURISDICTION ?? "",
   updated: "September 2026",
 } as const;
 

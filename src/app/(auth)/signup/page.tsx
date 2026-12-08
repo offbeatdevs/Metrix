@@ -1,3 +1,4 @@
+import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import { authErrorMessage } from "@/lib/auth-errors";
 import Link from "next/link";
 import { signUp, signInWithGoogle } from "../login/actions";
@@ -50,16 +51,20 @@ export default async function SignupPage(props: {
         </div>
       )}
 
-      <form action={signInWithGoogle} className="mt-8">
-        <button type="submit" className={authSecondaryButtonClass}>
-          <GoogleIcon />
-          Continue with Google
-        </button>
-      </form>
+      {GOOGLE_SIGN_IN_ENABLED && (
+        <>
+          <form action={signInWithGoogle} className="mt-8">
+            <button type="submit" className={authSecondaryButtonClass}>
+              <GoogleIcon />
+              Continue with Google
+            </button>
+          </form>
 
-      <AuthDivider />
+          <AuthDivider />
+        </>
+      )}
 
-      <form action={signUp} className="space-y-3">
+      <form action={signUp} className={GOOGLE_SIGN_IN_ENABLED ? "space-y-3" : "mt-8 space-y-3"}>
         <p className="text-xs text-text-muted">Enter your email to create an account</p>
         <EmailField />
         <PasswordField placeholder="Password (8+ characters)" minLength={8} autoComplete="new-password" />

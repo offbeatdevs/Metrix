@@ -11,7 +11,7 @@ export const WIKI_HOSTS = ["en.wikipedia.org", "www.wikidata.org"] as const;
 export const ENTITY_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const LOOKUP_TIMEOUT_MS = 4000;
 
-const USER_AGENT = "Haylow/1.0 (https://haylow.ai; entity lookup, contact via site)";
+const USER_AGENT = "Metrix/1.0 (https://metrix-gamma-ten.vercel.app; entity lookup, contact via site)";
 
 export type WikipediaFact = {
   exists: boolean;

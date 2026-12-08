@@ -20,7 +20,7 @@ export const APP_ID = `${SITE_URL}/#software`;
 const DESCRIPTION =
   `${SITE_NAME} tracks how often ChatGPT, Gemini, Claude, Perplexity and Grok mention your brand, where you rank inside those answers, how you are described, and which sources the assistants cited.`;
 
-export const SOCIAL_PROFILES = ["https://www.linkedin.com/company/haylow-ai/", "https://www.instagram.com/haylow.ai/"];
+export const SOCIAL_PROFILES = ["https://github.com/offbeatdevs/Metrix"];
 
 export type JsonLdNode = Record<string, unknown>;
 
@@ -36,7 +36,7 @@ export function organizationNode(): JsonLdNode {
     legalName: LEGAL.entity,
     slogan: SITE_TAGLINE,
     description: DESCRIPTION,
-    address: { "@type": "PostalAddress", streetAddress: "3/3, MCD Flat, Andrews Ganj, South Delhi", addressLocality: "New Delhi", addressRegion: "Delhi", postalCode: "110094", addressCountry: "IN" },
+    ...(LEGAL.address ? { address: { "@type": "PostalAddress", streetAddress: LEGAL.address } } : {}),
     logo: { "@type": "ImageObject", url: `${SITE_URL}/icon.svg` },
     areaServed: "IN",
     // Official profiles elsewhere on the web. They let search engines and AI systems tie these accounts to this one

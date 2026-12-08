@@ -1,3 +1,4 @@
+import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import { authErrorMessage } from "@/lib/auth-errors";
 import Link from "next/link";
 import { safeAdminNext } from "@/server/staff/admin-path";
@@ -35,16 +36,20 @@ export default async function LoginPage(props: {
         </div>
       )}
 
-      <form action={signInWithGoogle} className="mt-8">
-        <button type="submit" className={authSecondaryButtonClass}>
-          <GoogleIcon />
-          Continue with Google
-        </button>
-      </form>
+      {GOOGLE_SIGN_IN_ENABLED && (
+        <>
+          <form action={signInWithGoogle} className="mt-8">
+            <button type="submit" className={authSecondaryButtonClass}>
+              <GoogleIcon />
+              Continue with Google
+            </button>
+          </form>
 
-      <AuthDivider />
+          <AuthDivider />
+        </>
+      )}
 
-      <form action={signIn} className="space-y-3">
+      <form action={signIn} className={GOOGLE_SIGN_IN_ENABLED ? "space-y-3" : "mt-8 space-y-3"}>
         {safeNext && <input type="hidden" name="next" value={safeNext} />}
         <p className="text-xs text-text-muted">Enter your email and password to log in</p>
         <EmailField />

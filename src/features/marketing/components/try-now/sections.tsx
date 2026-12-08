@@ -1,7 +1,6 @@
-import Image from "next/image";
 import { MARKETED_ENGINES } from "@/config/engines";
 import { Container, CtaGhost, CtaPrimary, Eyebrow, Section } from "../landing-ui";
-import { Parallax, PauseOffscreen, PointerField, RevealHeading } from "./interactions";
+import { Parallax, PointerField, RevealHeading } from "./interactions";
 import { TryNowHeroPreview } from "./hero-preview";
 import { TryNowHeroBackdrop } from "./hero-backdrop";
 import { RoleSwitcher } from "./role-switcher";
@@ -9,7 +8,6 @@ import { EngineExplorer, type EngineFacts } from "./engine-explorer";
 import { SearchShift } from "./search-shift";
 import { CapabilitiesBento } from "./capabilities-bento";
 import { IndustryExplorer } from "./industry-explorer";
-import { TestimonialCarousel } from "./testimonial-carousel";
 import { TryNowFinalCtaPanel } from "./final-cta";
 import { getPlatformFacts } from "@/content/marketing";
 import { BRAND_ORANGE } from "@/components/brand/logo";
@@ -56,64 +54,6 @@ export function TryNowHero({ isAuthenticated }: { isAuthenticated: boolean }) {
       </Container>
       </PointerField>
     </section>
-  );
-}
-
-type Customer = { name: string; logo?: { src: string; width: number; height: number; className: string }; mark?: string };
-
-// Logos are taken from each company's own site (public/logos/customers). Where a site only
-// has an icon, the icon sits next to the name.
-const CUSTOMERS: Customer[] = [
-  { name: "FounderCentral", mark: "/logos/customers/foundercentral-mark.png" },
-  { name: "Ongrid", logo: { src: "/logos/customers/ongrid.png", width: 486, height: 160, className: "h-7" } },
-  { name: "Ujjwalaa", logo: { src: "/logos/customers/ujjwalaa.png", width: 271, height: 140, className: "h-10" } },
-  { name: "Garage Collective", logo: { src: "/logos/customers/garage-collective.png", width: 214, height: 64, className: "h-9" } },
-  { name: "Moneygence", logo: { src: "/logos/customers/moneygence.png", width: 278, height: 80, className: "h-9" } },
-  { name: "GC Pulse", mark: "/logos/customers/gcpulse-mark.svg" },
-  { name: "Sia Solar", logo: { src: "/logos/customers/sia-solar.png", width: 385, height: 160, className: "h-8" } },
-  { name: "Garage Productions", logo: { src: "/logos/customers/garage-productions.png", width: 333, height: 160, className: "h-14" } },
-  { name: "Utkarsh Small Finance Bank", logo: { src: "/logos/customers/utkarsh.png", width: 798, height: 136, className: "h-8" } },
-  { name: "YASA Group", logo: { src: "/logos/customers/yasa-group.png", width: 200, height: 76, className: "h-9" } },
-  { name: "Splendor Group", logo: { src: "/logos/customers/splendor-group.png", width: 285, height: 85, className: "h-9" } },
-];
-
-function CustomerLogo({ customer: c }: { customer: Customer }) {
-  return (
-    <li className="flex h-12 shrink-0 items-center px-9 transition duration-300 [@media(hover:hover)]:opacity-60 [@media(hover:hover)]:grayscale [@media(hover:hover)]:hover:opacity-100 [@media(hover:hover)]:hover:grayscale-0 [@media(hover:hover)]:dark:invert [@media(hover:hover)]:dark:hover:invert-0">
-      {c.logo ? (
-        <Image src={c.logo.src} alt={c.name} width={c.logo.width} height={c.logo.height} className={`${c.logo.className} w-auto`} />
-      ) : (
-        <span className="flex items-center gap-2.5 text-text">
-          {c.mark && <Image src={c.mark} alt="" width={32} height={32} className="h-7 w-7 rounded-lg" />}
-          <span className="text-[18px] font-bold tracking-[-0.02em] whitespace-nowrap">{c.name}</span>
-        </span>
-      )}
-    </li>
-  );
-}
-
-/** Customer marquee; the list is rendered twice so the -50% loop is seamless. */
-export function LogoMarquee() {
-  return (
-    <PauseOffscreen className="border-y border-line bg-paper py-8">
-      <Container>
-        <p className="text-center text-[13px] text-text-muted">Trusted by teams at</p>
-      </Container>
-      <div className="mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
-        <div className="animate-tn-marquee flex w-max">
-          <ul className="flex">
-            {CUSTOMERS.map((c) => (
-              <CustomerLogo key={c.name} customer={c} />
-            ))}
-          </ul>
-          <ul className="flex" aria-hidden>
-            {CUSTOMERS.map((c) => (
-              <CustomerLogo key={c.name} customer={c} />
-            ))}
-          </ul>
-        </div>
-      </div>
-    </PauseOffscreen>
   );
 }
 
@@ -180,18 +120,6 @@ export function IndustryGrid() {
           description="Pick your space to see what buyers ask, what the answers lean on, and what to watch."
         />
         <IndustryExplorer />
-      </Container>
-    </Section>
-  );
-}
-
-/** Customer stories. Quotes are slots in testimonial-carousel.tsx until real, approved ones exist. */
-export function Testimonials() {
-  return (
-    <Section full={false} tone="paper">
-      <Container>
-        <RevealHeading eyebrow="Customers" title="Teams already showing up in AI answers" description="How brands use Metrix to get named, ranked and recommended." />
-        <TestimonialCarousel />
       </Container>
     </Section>
   );

@@ -16,7 +16,7 @@ docker compose -f deploy/docker-compose.yml --env-file .env.production up -d --b
 Optional Sentry source maps: `export SENTRY_AUTH_TOKEN=...` before that command.
 
 ## 4. HTTPS and domain
-Use `deploy/nginx.conf`, then `certbot --nginx`. Point `haylow.ai` DNS at the server.
+Use `deploy/nginx.conf`, then `certbot --nginx`. Point `metrix.example` DNS at the server.
 
 ## 5. India-only gate
 The gate reads the visitor's country from `CF-IPCountry`. Proxy the domain through Cloudflare (free plan is fine).
@@ -24,7 +24,7 @@ Without it there is no country header and the gate lets everyone in.
 
 ## 6. Daily job (crontab -e on the server)
 ```
-30 21 * * * curl -fsS -m 900 -X POST https://haylow.ai/api/cron/run-checks -H "Authorization: Bearer YOUR_CRON_SECRET" >> /var/log/visibilityos-cron.log 2>&1
+30 21 * * * curl -fsS -m 900 -X POST https://metrix.example/api/cron/run-checks -H "Authorization: Bearer YOUR_CRON_SECRET" >> /var/log/visibilityos-cron.log 2>&1
 ```
 That is 03:00 IST. It replaces the GitHub workflow if you use this instead.
 
@@ -34,7 +34,7 @@ Brand Index runs, every 10 minutes. Each call does one batch of the run that is 
 from the 15th) and emails STAFF_NOTIFY_EMAIL when a run is ready for review. Keep it at 10 minutes or more so
 calls never overlap:
 ```
-*/10 * * * * curl -fsS -m 320 -X POST https://haylow.ai/api/cron/brand-index -H "Authorization: Bearer YOUR_CRON_SECRET" -H "Content-Type: application/json" -d '{"action":"tick"}' >> /var/log/visibilityos-cron.log 2>&1
+*/10 * * * * curl -fsS -m 320 -X POST https://metrix.example/api/cron/brand-index -H "Authorization: Bearer YOUR_CRON_SECRET" -H "Content-Type: application/json" -d '{"action":"tick"}' >> /var/log/visibilityos-cron.log 2>&1
 ```
 
 ## 7. Update

@@ -3,7 +3,7 @@ import NavGlass from "./NavGlass.tsx"
 
 const links=[
  ["Product","/#product"],["How it works","/#how-it-works"],["For agencies","/#agencies"],["FAQ","/#faq"],
- ["Pricing","https://haylow.ai/pricing"],["Log in","https://haylow.ai/login"]
+ ["Pricing","https://metrix-gamma-ten.vercel.app/pricing"],["Log in","https://metrix-gamma-ten.vercel.app/login"]
 ]
 const css=`
 .mx-mobile-shell,.mx-mobile-shell *{box-sizing:border-box}
@@ -77,7 +77,7 @@ export default function MobileGlassMenu({style}:{style?:React.CSSProperties}){
  onBlur={e=>{if(e.relatedTarget instanceof Node&&!e.currentTarget.contains(e.relatedTarget))setOpen(false)}}>
  <NavGlass open={open} style={{position:"absolute",inset:0}}/>
  <div className="mx-mobile-bar"><a className="mx-mobile-logo" data-framer-name="Metrix wordmark" href="/" aria-label="Metrix home"><svg viewBox="0 0 169 136" aria-hidden="true"><path fill="currentColor" d="M0 47 48 0H110V47H70L0 117ZM169 20V88L122 136H56V88H101Z"/></svg>metrix</a>
- <a className="mx-mobile-cta" href="https://haylow.ai/signup">Start tracking</a>
+ <a className="mx-mobile-cta" href="https://metrix-gamma-ten.vercel.app/signup">Start tracking</a>
  <button type="button" ref={toggle} className="mx-mobile-toggle" aria-expanded={open} aria-controls={id} aria-label={open?"Close navigation menu":"Open navigation menu"} onClick={()=>setOpen(v=>!v)}><span/><span/></button></div>
  <div id={id} ref={fold} className="mx-mobile-fold" aria-hidden={!open}><div className="mx-mobile-clip"><div className="mx-mobile-list">{links.map(([name,href])=><a className="mx-mobile-row" key={name} href={href}>{name}<span aria-hidden="true" className="mx-mobile-current">Current</span></a>)}</div></div></div>
  </nav></div>

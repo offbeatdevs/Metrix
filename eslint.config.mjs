@@ -8,6 +8,8 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
+    // Framer code is an export from the separate landing-page editor.
+    "framer/**",
     ".next/**",
     "out/**",
     "build/**",

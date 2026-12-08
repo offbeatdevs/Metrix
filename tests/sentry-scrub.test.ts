@@ -52,9 +52,9 @@ describe("sentry scrub: path tokens (invite and share-report links are credentia
   const tok = "AbCdEfGhIjKlMnOpQrStUvWxYz123456"; // 32 url-safe chars, the length of a real token
 
   it("redacts /reports/<token> and /invite/<token> wherever a URL appears", () => {
-    expect(scrub(`GET https://visibilityos.ai/reports/${tok}`)).toBe("GET https://visibilityos.ai/reports/[token]");
+    expect(scrub(`GET https://metrix.example/reports/${tok}`)).toBe("GET https://metrix.example/reports/[token]");
     expect(scrub(`/invite/${tok}?x=1`)).toBe("/invite/[token]?x=1");
-    expect(scrub(`Referer: https://visibilityos.ai/reports/${tok}/print`)).toBe("Referer: https://visibilityos.ai/reports/[token]/print");
+    expect(scrub(`Referer: https://metrix.example/reports/${tok}/print`)).toBe("Referer: https://metrix.example/reports/[token]/print");
   });
 
   it("leaves ordinary paths and short segments alone", () => {
