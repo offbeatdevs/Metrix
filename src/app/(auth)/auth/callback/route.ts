@@ -43,6 +43,11 @@ export async function GET(request: NextRequest) {
     if (user) return NextResponse.redirect(`${origin}${next}`);
 
     if (!tokenHash) {
+      // A confirmation opened on another device has no verifier cookie. The user
+      // can finish with their original sign-in method in this browser.
+      if (error.code === "pkce_code_verifier_not_found" && next === "/dashboard") {
+        return NextResponse.redirect(`${origin}/login?notice=continue_sign_in`);
+      }
       return loginError("interrupted");
     }
   }

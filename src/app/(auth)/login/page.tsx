@@ -18,17 +18,21 @@ import { PasswordField } from "@/features/auth/components/password-field";
 export const metadata = { robots: { index: false, follow: true } };
 
 export default async function LoginPage(props: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; notice?: string }>;
 }) {
-  const { error, next } = await props.searchParams;
+  const { error, next, notice } = await props.searchParams;
   const safeNext = safeAdminNext(next);
 
   return (
     <AuthShell>
       <h1 className="mx-title text-[32px] text-text">
-        Welcome back
+        {notice === "continue_sign_in" ? "Sign in on this device" : "Welcome back"}
       </h1>
-      <p className="mt-2 text-[15px] text-text-muted">Log in to your Metrix account.</p>
+      <p className="mt-2 text-[15px] text-text-muted">
+        {notice === "continue_sign_in"
+          ? "Use the same sign-in method you chose when you created your Metrix account."
+          : "Log in to your Metrix account."}
+      </p>
 
       {error && (
         <div className="mt-5">
