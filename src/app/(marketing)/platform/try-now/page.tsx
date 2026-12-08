@@ -17,7 +17,8 @@ import {
 } from "@/features/marketing/components/try-now/sections";
 import { getPlanRows } from "@/server/billing/plan-rows";
 import { PlanFinder } from "@/features/marketing/components/try-now/plan-finder";
-import { MobileCtaBar, ScrollProgress, SmoothScroll, SpotlightTracker } from "@/features/marketing/components/try-now/interactions";
+import { MobileCtaBar, ScrollProgress, SpotlightTracker } from "@/features/marketing/components/try-now/interactions";
+import { SmoothScroll } from "@/features/marketing/components/smooth-scroll";
 import type { Viewport } from "next";
 import { SITE_URL } from "@/config/site";
 import { breadcrumbNode, faqNode, graph, metaDescription, organizationNode, softwareApplicationNode, webPageNode, websiteNode } from "@/lib/seo";
@@ -54,6 +55,8 @@ export const metadata = {
   },
 };
 
+const ANCHORS = { offset: -80 };
+
 export default async function TryNowPage() {
   const supabase = await createClient();
   const [
@@ -80,7 +83,7 @@ export default async function TryNowPage() {
     <div className="tn-page app-atmosphere flex min-w-0 flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <CampaignTracker page={PATH} />
-      <SmoothScroll />
+      <SmoothScroll anchors={ANCHORS} />
       <ScrollProgress />
       <SpotlightTracker />
       <LandingHeader isAuthenticated={isAuthenticated} />

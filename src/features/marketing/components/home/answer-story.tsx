@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { NORTHWIND, STORY_CHAPTERS as chapters } from "./content";
 import { Mark } from "./mark";
+import "./answer-story.css";
 
 // Ported from framer/code/AnswerStory.tsx. ChapterProgress is adapted from VengeanceUI's progress.tsx
 // (https://github.com/Ashutoshx7/VengeanceUI, MIT License, Copyright (c) 2025-2026 Ashutoshx7); the
@@ -29,90 +30,83 @@ function ChapterProgress({ index }: { index: number }) {
   );
 }
 
-function Diagram({ index }: { index: number }) {
-  let picture: ReactNode;
-  switch (index) {
-    case 0:
-      picture = (
-        <>
-          <div className="mx-screen-title">Tracked buyer question</div>
-          <p className="mx-question">{NORTHWIND.question}</p>
-          <svg className="mx-route" viewBox="0 0 300 33" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M150 0V14H50V32M150 14H250V32" />
-            <path d="M150 0V32" pathLength={1} />
-          </svg>
-          <div className="mx-engines">
-            <span>ChatGPT</span>
-            <span>Gemini</span>
-            <span>Perplexity</span>
-          </div>
-        </>
-      );
-      break;
-    case 1:
-      picture = (
-        <>
-          <div className="mx-screen-title">Brands in this answer</div>
-          <div className="mx-answer-rows">
-            <div className="mx-answer-row">
-              <span className="mx-rank">#1</span>
-              <div>
-                <strong>Pacer Athletics</strong>
-                <small>“offers a cushioned ride”</small>
-              </div>
-            </div>
-            <div className="mx-answer-row is-northwind">
-              <span className="mx-rank">#2</span>
-              <div>
-                <strong>{NORTHWIND.brand}</strong>
-                <small>“a strong pick for long training days”</small>
-              </div>
-            </div>
-          </div>
-        </>
-      );
-      break;
-    case 2:
-      picture = (
-        <>
-          <div className="mx-screen-title">Citations in the same answer</div>
-          <p className="mx-quote">Where the answer sends the runner.</p>
-          <div className="mx-sources">
-            {["Stride Review", "Run Journal"].map((name, i) => (
-              <div className="mx-doc" key={name}>
-                <svg className="mx-source-icon" aria-hidden="true" viewBox="0 0 20 20">
-                  <path d="M4 2.5h8l4 4v11H4zM12 2.5V7h4M7 11h6M7 14h4" />
-                </svg>
-                <strong className="mx-source-name">{name}</strong>
-                <span className="mx-ref">[{i + 1}]</span>
-              </div>
-            ))}
-          </div>
-        </>
-      );
-      break;
-    default:
-      picture = (
-        <>
-          <div className="mx-screen-title">Brand visibility across tracked answers</div>
-          <div className="mx-visibility">
-            <div>
-              <div className="mx-score">64%</div>
-              <p className="mx-score-note">64 of 100 answers mention {NORTHWIND.brand}.</p>
-            </div>
-            <div className="mx-dots" aria-hidden="true">
-              {Array.from({ length: 100 }, (_, i) => (
-                <i
-                  key={i}
-                  className={`mx-dot${i < 64 ? " is-hit" : ""}`}
-                  style={{ "--mx-delay": `${Math.floor(i / 10) * 28 + (i % 10) * 12}ms` } as CSSProperties}
-                />
-              ))}
-            </div>
-          </div>
-        </>
-      );
-  }
+const ENGINES = ["ChatGPT", "Gemini", "Perplexity"];
+const SOURCES = ["Stride Review", "Run Journal"];
+
+/** A part of the answer is still to come, being explained now, or already explained. */
+const partState = (part: number, step: number) => (step < part ? "pending" : step === part ? "current" : "done");
+
+function Part({ part, step, label, children }: { part: number; step: number; label: string; children: ReactNode }) {
+  return (
+    <div className="mx-part" data-state={partState(part, step)}>
+      <div className="mx-part-label">{label}</div>
+      <div className="mx-part-body">{children}</div>
+    </div>
+  );
+}
+
+function Question({ step }: { step: number }) {
+  return (
+    <Part part={0} step={step} label="Tracked buyer question">
+      <p className="mx-question">{NORTHWIND.question}</p>
+      <ul className="mx-asked" aria-label="Assistants asked">
+        {ENGINES.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+    </Part>
+  );
+}
+
+function Answer({ step }: { step: number }) {
+  // The first sentence of the saved answer is the competitor; the highlighted one is Northwind.
+  return (
+    <Part part={1} step={step} label="Saved answer">
+      <p className="mx-reply">
+        <span className="mx-rank">#1</span> {NORTHWIND.answerLead} <span className="mx-rank is-own">#2</span>{" "}
+        <mark>{NORTHWIND.brand}</mark> {NORTHWIND.answerTail}
+      </p>
+    </Part>
+  );
+}
+
+function Sources({ step }: { step: number }) {
+  return (
+    <Part part={2} step={step} label="Cited in this answer">
+      <ul className="mx-cites">
+        {SOURCES.map((name, i) => (
+          <li key={name}>
+            <span>{i + 1}</span>
+            {name}
+          </li>
+        ))}
+      </ul>
+    </Part>
+  );
+}
+
+function Score() {
+  return (
+    <div className="mx-visibility">
+      <div>
+        <div className="mx-part-label">Visibility across tracked answers</div>
+        <div className="mx-score">64%</div>
+        <p className="mx-score-note">64 of 100 answers mention {NORTHWIND.brand}.</p>
+      </div>
+      <div className="mx-dots" aria-hidden="true">
+        {Array.from({ length: 100 }, (_, i) => (
+          <i
+            key={i}
+            className={`mx-dot${i < 64 ? " is-hit" : ""}`}
+            style={{ "--mx-delay": `${Math.floor(i / 10) * 28 + (i % 10) * 12}ms` } as CSSProperties}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Paper({ children }: { children: ReactNode }) {
   return (
     <div className="mx-paper">
       <div className="mx-toolbar">
@@ -122,8 +116,37 @@ function Diagram({ index }: { index: number }) {
         </span>
         <small>Illustrative example</small>
       </div>
-      <div className="mx-screen">{picture}</div>
+      {children}
     </div>
+  );
+}
+
+/** The one answer that stays on screen while the pinned walkthrough fills it in. */
+function LiveAnswer({ step }: { step: number }) {
+  const scored = step === chapters.length - 1;
+  return (
+    <Paper>
+      <div className="mx-stage">
+        <div className="mx-view mx-thread" data-on={!scored}>
+          <Question step={step} />
+          <Answer step={step} />
+          <Sources step={step} />
+        </div>
+        <div className={`mx-view${scored ? " mx-play" : ""}`} data-on={scored}>
+          <Score />
+        </div>
+      </div>
+    </Paper>
+  );
+}
+
+/** The linear layout shows each part beside its own chapter. */
+function ChapterCard({ index }: { index: number }) {
+  const part = [<Question key="q" step={0} />, <Answer key="a" step={1} />, <Sources key="s" step={2} />, <Score key="v" />];
+  return (
+    <Paper>
+      <div className="mx-solo">{part[index]}</div>
+    </Paper>
   );
 }
 
@@ -223,9 +246,9 @@ export function AnswerStory() {
         ? 0
         : e.key === "End"
           ? last
-          : e.key === "ArrowRight"
+          : e.key === "ArrowRight" || e.key === "ArrowDown"
             ? Math.min(last, index + 1)
-            : e.key === "ArrowLeft"
+            : e.key === "ArrowLeft" || e.key === "ArrowUp"
               ? Math.max(0, index - 1)
               : null;
     if (next === null) return;
@@ -238,50 +261,34 @@ export function AnswerStory() {
     <div ref={root} className="mx-story">
       <div className="mx-trail" aria-hidden="true" />
       <header className="mx-story-start mx-in">
-        <div>
-          <div className="mx-suptitle mx-smallcap">Inside Northwind’s 64% visibility</div>
-          <h2 className="mx-title">Follow one AI answer.</h2>
-        </div>
-        <figure className="mx-saved-answer" aria-label="Northwind’s saved AI answer" data-reveal="">
-          <blockquote>
-            {NORTHWIND.answerLead} <mark>{NORTHWIND.brand}</mark> {NORTHWIND.answerTail}
-          </blockquote>
-          <figcaption>
-            <span data-answer-rank="">Position #2</span>
-            <span data-answer-sources="">Sources · Stride Review and Run Journal</span>
-          </figcaption>
-        </figure>
+        <div className="mx-suptitle mx-smallcap">Inside Northwind’s 64% visibility</div>
+        <h2 className="mx-title">Follow one AI answer.</h2>
       </header>
       <div ref={track} className="mx-track">
         <div ref={pinned} className="mx-pinned">
-          <div className="mx-in">
-            <div className="mx-desk-layout">
-              <div className="mx-story-copy" key={`copy${active}`} aria-live="polite">
-                <div className="mx-smallcap">{chapters[active].step}</div>
-                <h3 className="mx-chapter-title">{chapters[active].title}</h3>
-                <p className="mx-caption">{chapters[active].copy}</p>
-              </div>
-              <div className="mx-play" key={`diagram${active}`}>
-                <Diagram index={active} />
-              </div>
-            </div>
-            <div className="mx-tabs" role="group" aria-label="Story chapters">
+          <div className="mx-in mx-desk-layout">
+            <ol className="mx-story-steps" aria-label="Story chapters">
               {chapters.map((chapter, index) => (
-                <button
-                  type="button"
-                  key={chapter.step}
-                  ref={(b) => {
-                    buttons.current[index] = b;
-                  }}
-                  aria-pressed={active === index}
-                  onClick={() => jump(index)}
-                  onKeyDown={(e) => handleKey(e, index)}
-                >
-                  <span>0{index + 1}</span>
-                  {chapter.step}
-                </button>
+                <li key={chapter.step} data-active={active === index}>
+                  <button
+                    type="button"
+                    ref={(b) => {
+                      buttons.current[index] = b;
+                    }}
+                    aria-current={active === index ? "step" : undefined}
+                    onClick={() => jump(index)}
+                    onKeyDown={(e) => handleKey(e, index)}
+                  >
+                    <span>0{index + 1}</span>
+                    {chapter.title}
+                  </button>
+                  <div className="mx-step-body">
+                    <p className="mx-caption">{chapter.copy}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
+            <LiveAnswer step={active} />
           </div>
         </div>
         <div ref={linear} className="mx-linear mx-in">
@@ -308,7 +315,7 @@ export function AnswerStory() {
                 <h3>{c.title}</h3>
                 <p className="mx-caption">{c.copy}</p>
               </div>
-              <Diagram index={i} />
+              <ChapterCard index={i} />
             </article>
           ))}
         </div>

@@ -3,7 +3,7 @@
 // illustrative, which the UI labels wherever the data appears.
 
 export const HERO = {
-  deck: "See which brands AI recommends to your buyers, then open the answers and sources behind each mention.",
+  deck: "Know which brands AI recommends to your buyers.",
   ctaLabel: "Start tracking",
 };
 
@@ -73,15 +73,15 @@ export const SETUP = {
   nextBody: "ChatGPT’s answer left Northwind out. The team will run the same question again and compare the two answers.",
   title: "Set up the next check.",
   steps: [
-    { key: "brand", title: "Choose the brand", body: "Use Northwind Running’s website and confirm the brands it competes with." },
+    { key: "brand", title: "Choose the brand", tag: "Northwind Running", body: "Use Northwind Running’s website and confirm the brands it competes with." },
     {
       key: "question",
-      title: "Keep the question",
+      title: "Keep the question", tag: "ChatGPT",
       body: "Save the cushioning question exactly as the runner asked it. Keep ChatGPT as the engine.",
     },
     {
       key: "run",
-      title: "Run and compare",
+      title: "Run and compare", tag: "Position and cited pages",
       body: "Run the check again. Did Northwind appear this time? Compare its position and the cited pages with the saved answer.",
     },
   ],

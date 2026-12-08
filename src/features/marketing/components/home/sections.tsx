@@ -8,17 +8,49 @@ import { LOGO_MARK_PATH } from "@/components/brand/logo";
 // The native Framer sections (framer/canvas.json), rebuilt as server components. Motion comes from
 // [data-reveal] (see HomeMotion) and the copper wire is passed in by the page.
 
-const MEASURE_ICONS: Record<string, ReactNode> = {
-  rank: <path d="M4 16V9m6 7V4m6 12v-5" />,
-  sources: <path d="M5 3h7l3 3v11H5zM12 3v3h3M8 10h4M8 13h3" />,
-  visibility: <path d="M10 3a7 7 0 1 0 7 7h-7z M12 2.5a6 6 0 0 1 5.5 5.5H12z" />,
+/** A small picture of each measure, drawn from the same example answer. The card text says it in words. */
+const MEASURE_VISUALS: Record<string, ReactNode> = {
+  rank: (
+    <ol className="mx-viz-ranks">
+      <li>
+        <b>1</b>Pacer Athletics
+      </li>
+      <li data-own="">
+        <b>2</b>
+        {NORTHWIND.brand}
+      </li>
+    </ol>
+  ),
+  sources: (
+    <ul className="mx-viz-sources">
+      {["Stride Review", "Run Journal"].map((name, i) => (
+        <li key={name}>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M5 3h7l3 3v11H5zM12 3v3h3M8 10h4M8 13h3" />
+          </svg>
+          {name}
+          <b>{i + 1}</b>
+        </li>
+      ))}
+    </ul>
+  ),
+  visibility: (
+    <div className="mx-viz-share">
+      <strong>64%</strong>
+      <div>
+        {Array.from({ length: 100 }, (_, i) => (
+          <i key={i} data-hit={i < 64 ? "" : undefined} />
+        ))}
+      </div>
+    </div>
+  ),
 };
 
 export function MeasuresSection({ wire }: { wire?: ReactNode }) {
   return (
     <section id="product" className="mx-section mx-measures" aria-labelledby="measures-title">
       {wire}
-      <div className="mx-wrap mx-measures-grid">
+      <div className="mx-wrap mx-measures-in">
         <div className="mx-measures-copy" data-reveal="">
           <p className="mx-caps">{MEASURES.eyebrow}</p>
           <h2 id="measures-title" className="mx-h2">
@@ -26,19 +58,15 @@ export function MeasuresSection({ wire }: { wire?: ReactNode }) {
           </h2>
           <p className="mx-body">{MEASURES.body}</p>
         </div>
-        <div className="mx-measures-card">
+        <div className="mx-metrics" data-wire="metrics">
           {MEASURES.items.map((item, i) => (
-            <div key={item.key} className="mx-measure" data-wire={item.key} data-reveal="" style={{ "--mx-reveal-delay": `${i * 70}ms` } as React.CSSProperties}>
-              <h3>
-                <span className="mx-measure-icon" aria-hidden="true">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                    {MEASURE_ICONS[item.key]}
-                  </svg>
-                </span>
-                {item.title}
-              </h3>
+            <article key={item.key} className="mx-metric" data-reveal="" style={{ "--mx-reveal-delay": `${i * 70}ms` } as React.CSSProperties}>
+              <div className="mx-metric-viz" aria-hidden="true">
+                {MEASURE_VISUALS[item.key]}
+              </div>
+              <h3>{item.title}</h3>
               <p className="mx-body">{item.body}</p>
-            </div>
+            </article>
           ))}
         </div>
       </div>
@@ -51,37 +79,38 @@ export function SetupSection({ isAuthenticated, wire }: { isAuthenticated: boole
     <section id="brand-setup" className="mx-section mx-setup" aria-labelledby="setup-title">
       {wire}
       <div className="mx-wrap mx-setup-in">
-        <div className="mx-missed" data-reveal="">
-          <div>
-            <p className="mx-kicker">{SETUP.missedLabel}</p>
-            <p className="mx-missed-quote" data-wire="prompt">
-              “{NORTHWIND.missedQuestion}”
-            </p>
-          </div>
-          <div>
-            <p className="mx-missed-label">{SETUP.nextLabel}</p>
-            <p className="mx-missed-note">{SETUP.nextBody}</p>
+        <div className="mx-setup-copy" data-reveal="">
+          <p className="mx-kicker">{SETUP.nextLabel}</p>
+          <h2 id="setup-title" className="mx-h2">
+            {SETUP.title}
+          </h2>
+          <p className="mx-body">{SETUP.nextBody}</p>
+          <div className="mx-setup-actions">
+            <Link href={isAuthenticated ? "/dashboard" : "/signup"} className="mx-btn mx-btn-ink">
+              {isAuthenticated ? "Open your dashboard" : SETUP.primary}
+            </Link>
+            <Link href="/#agencies" className="mx-text-link" data-jump="">
+              {SETUP.secondary} <span aria-hidden="true">↓</span>
+            </Link>
           </div>
         </div>
-        <h2 id="setup-title" className="mx-h2" data-reveal="">
-          {SETUP.title}
-        </h2>
-        <ol className="mx-steps" data-wire="steps">
-          {SETUP.steps.map((step, i) => (
-            <li key={step.key} className="mx-step" data-wire={step.key} data-reveal="" style={{ "--mx-reveal-delay": `${i * 80}ms` } as React.CSSProperties}>
-              <span className="mx-step-num">0{i + 1}</span>
-              <h3>{step.title}</h3>
-              <p className="mx-body">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="mx-setup-actions" data-wire="actions">
-          <Link href={isAuthenticated ? "/dashboard" : "/signup"} className="mx-btn mx-btn-ink">
-            {isAuthenticated ? "Open your dashboard" : SETUP.primary}
-          </Link>
-          <Link href="/#agencies" className="mx-text-link" data-jump="">
-            {SETUP.secondary} <span aria-hidden="true">↓</span>
-          </Link>
+        <div className="mx-check" data-wire="card" data-reveal="">
+          <div className="mx-check-missed">
+            <p className="mx-kicker">{SETUP.missedLabel}</p>
+            <p className="mx-check-quote">“{NORTHWIND.missedQuestion}”</p>
+          </div>
+          <ol className="mx-check-steps">
+            {SETUP.steps.map((step, i) => (
+              <li key={step.key}>
+                <span className="mx-check-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{step.title}</h3>
+                <p className="mx-body">{step.body}</p>
+                <span className="mx-check-tag">{step.tag}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
       <div className="mx-engines-strip">
@@ -212,17 +241,17 @@ export function TrialSection({
 export function TrialActions({ isAuthenticated }: { isAuthenticated: boolean }) {
   return (
     <div className="mx-footer-lead">
-      <div data-reveal="">
+      <div className="mx-offer" data-primary="" data-reveal="">
+        <p>{TRIAL.primaryNote}</p>
         <Link href={isAuthenticated ? "/dashboard" : "/signup"} className="mx-btn mx-btn-orange">
           {isAuthenticated ? "Open your dashboard" : TRIAL.primary}
         </Link>
-        <p>{TRIAL.primaryNote}</p>
       </div>
-      <div data-reveal="" style={{ "--mx-reveal-delay": "90ms" } as React.CSSProperties}>
+      <div className="mx-offer" data-reveal="" style={{ "--mx-reveal-delay": "90ms" } as React.CSSProperties}>
+        <p>{TRIAL.secondaryNote}</p>
         <Link href="/contact?plan=agency" className="mx-btn mx-btn-ghost-dark">
           {TRIAL.secondary}
         </Link>
-        <p>{TRIAL.secondaryNote}</p>
       </div>
     </div>
   );

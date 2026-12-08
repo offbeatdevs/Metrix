@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { MARKETED_ENGINES, ENGINE_META } from "@/config/engines";
 import { LOGO_MARK_PATH } from "@/components/brand/logo";
+import { isPausedRoute } from "@/config/paused-routes";
 import { CookieSettingsLink } from "./cookie-settings-link";
 import "./home/chrome.css";
 
@@ -26,6 +27,8 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "How it works", href: "/#how-it-works" },
       { label: "For agencies", href: "/#agencies" },
+      { label: "FAQ", href: "/#faq" },
+      { label: "Pricing", href: "/pricing" },
       { label: "Blog", href: "/blog" },
       { label: "Compare", href: "/compare" },
       { label: "AI visibility checker", href: "/tools/ai-visibility-checker" },
@@ -38,21 +41,32 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
     links: [
       { label: "Legal", href: "/legal" },
       { label: "Terms", href: "/terms" },
+      { label: "Privacy", href: "/privacy" },
       { label: "Refund policy", href: "/refunds" },
       { label: "Delivery", href: "/delivery" },
+    ],
+  },
+  {
+    title: "Trust",
+    links: [
+      { label: "Security", href: "/security" },
       { label: "DPA", href: "/dpa" },
       { label: "DPDP Act", href: "/dpdp" },
       { label: "AI transparency", href: "/ai-transparency" },
       { label: "SOC 2 readiness", href: "/soc2-readiness" },
-      { label: "Security", href: "/security" },
     ],
   },
 ];
 
+// Paused sections drop out, along with any column that is left empty.
+const VISIBLE_COLUMNS = COLUMNS.map((col) => ({ ...col, links: col.links.filter((link) => !isPausedRoute(link.href)) })).filter(
+  (col) => col.links.length > 0,
+);
+
 /**
- * The Ink footer from the Framer landing: a sitemap for every marketing page, then the wordmark
- * row with the four primary links. `lead` renders above the sitemap (the home page puts its trial
- * actions there) and `decoration` is an absolutely positioned layer such as the copper wire.
+ * The Ink footer: the brand beside a sitemap of every live page, then the legal line. `lead` renders
+ * above them (the home page puts its trial actions there) and `decoration` is an absolutely
+ * positioned layer such as the copper wire.
  */
 export function LandingFooter({
   isAuthenticated = false,
@@ -68,36 +82,36 @@ export function LandingFooter({
       {decoration}
       <div className="mx-footer-in">
         {lead}
-        <nav aria-label="Site map" className="mx-footer-map">
-          {COLUMNS.map((col) => (
-            <div key={col.title}>
-              <h2>{col.title}</h2>
-              <ul>
-                {col.links.map((link) => (
-                  <li key={link.label}>
-                    <Link href={link.href}>{link.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </nav>
-        <div className="mx-footer-bar" data-wire="nav">
-          <Link href="/" className="mx-wordmark" aria-label="Metrix home">
-            <svg viewBox="0 0 169 136" aria-hidden="true">
-              <path fill="currentColor" d={LOGO_MARK_PATH} />
-            </svg>
-            metrix
-          </Link>
-          <nav aria-label="Footer" className="mx-footer-links">
-            <Link href="/#faq">FAQ</Link>
-            <Link href="/pricing">Pricing</Link>
-            <Link href="/privacy">Privacy</Link>
-            {isAuthenticated ? <Link href="/dashboard">Dashboard</Link> : <Link href="/login">Log in</Link>}
+        <div className="mx-footer-main">
+          <div className="mx-footer-brand">
+            <Link href="/" className="mx-wordmark" aria-label="Metrix home">
+              <svg viewBox="0 0 169 136" aria-hidden="true">
+                <path fill="currentColor" d={LOGO_MARK_PATH} />
+              </svg>
+              metrix
+            </Link>
+            <p>See how AI sees your brand.</p>
+            <Link href={isAuthenticated ? "/dashboard" : "/login"} className="mx-footer-account">
+              {isAuthenticated ? "Dashboard" : "Log in"} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <nav aria-label="Site map" className="mx-footer-map">
+            {VISIBLE_COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h2>{col.title}</h2>
+                <ul>
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <Link href={link.href}>{link.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
         </div>
-        <div className="mx-footer-legal">
-          <p>© {new Date().getFullYear()} Metrix · See how AI sees your brand.</p>
+        <div className="mx-footer-legal" data-wire="nav">
+          <p>© {new Date().getFullYear()} Metrix</p>
           <p>
             This product includes GeoLite2 data created by MaxMind, available from{" "}
             <a href="https://www.maxmind.com" target="_blank" rel="noopener noreferrer">

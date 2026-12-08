@@ -1,25 +1,24 @@
-import { Mail } from "lucide-react";
-
 // Shared auth-form styling. Kept out of auth-shell.tsx ("use client") so the
 // server-rendered login/signup pages can import the class strings directly.
 // Everything is built on theme tokens so light and dark both work.
 
 export const authPrimaryButtonClass =
-  "group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#F05A36] px-5 text-[15px] font-semibold text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_14px_30px_-16px_rgba(240,90,54,0.9)] transition-[background-color,transform] hover:bg-[#E14E2B] active:scale-[0.99]";
+  "group flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-text px-5 text-[15px] font-semibold text-paper shadow-[inset_0_1px_0_color-mix(in_srgb,white_18%,transparent),0_14px_28px_-16px_color-mix(in_srgb,black_65%,transparent)] transition-[opacity,transform,box-shadow] duration-200 hover:-translate-y-px hover:opacity-95 active:translate-y-0 active:scale-[0.98]";
 
 export const authSecondaryButtonClass =
-  "flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-line bg-paper px-5 text-[14.5px] font-semibold text-text shadow-[0_1px_2px_rgba(23,26,31,0.05)] transition-[border-color,background-color,transform] hover:border-text/25 active:scale-[0.99]";
+  "flex h-12 w-full items-center justify-center gap-2.5 rounded-[14px] border border-line bg-paper px-5 text-[14.5px] font-semibold text-text shadow-[0_1px_2px_color-mix(in_srgb,black_5%,transparent)] transition-[border-color,transform] hover:border-text/25 active:scale-[0.98]";
 
 export const authInputClass =
-  "h-12 w-full rounded-xl border border-line bg-paper pr-3 pl-10 text-sm text-text transition-[border-color,box-shadow] placeholder:text-text-faint hover:border-text-faint/50 focus:border-signal focus:ring-4 focus:ring-signal/15 focus:outline-none";
+  "h-12 w-full rounded-[14px] border border-transparent bg-text/[0.05] pr-3 pl-10 text-[15px] text-text transition-[border-color,box-shadow,background-color] duration-200 placeholder:text-text-faint hover:bg-text/[0.07] focus:border-signal/60 focus:bg-paper focus:ring-4 focus:ring-signal/12 focus:outline-none";
+
+export const authLabelClass = "text-[13px] font-semibold text-text";
 
 export function EmailField() {
   return (
-    <div className="relative">
-      <label htmlFor="email" className="sr-only">
+    <div>
+      <label htmlFor="email" className={`mb-1.5 block ${authLabelClass}`}>
         Email
       </label>
-      <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-faint" />
       <input
         id="email"
         type="email"
@@ -27,7 +26,7 @@ export function EmailField() {
         required
         autoComplete="email"
         placeholder="you@company.com"
-        className={authInputClass}
+        className={`${authInputClass} !pl-3.5`}
       />
     </div>
   );

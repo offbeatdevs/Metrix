@@ -1,18 +1,15 @@
-import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import { authErrorMessage } from "@/lib/auth-errors";
 import Link from "next/link";
 import { safeAdminNext } from "@/server/staff/admin-path";
-import { signIn, signInWithGoogle } from "./actions";
+import { signIn } from "./actions";
 import { ErrorBanner } from "@/components/ui/app-kit";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { AuthSubmit } from "@/features/auth/components/auth-submit";
 import {
-  AuthDivider,
   EmailField,
   authPrimaryButtonClass,
-  authSecondaryButtonClass,
 } from "@/features/auth/components/auth-fields";
-import { GoogleIcon } from "@/features/auth/components/google-icon";
+import { GoogleSignIn } from "@/features/auth/components/google-sign-in";
 import { PasswordField } from "@/features/auth/components/password-field";
 
 export const metadata = { robots: { index: false, follow: true } };
@@ -40,39 +37,20 @@ export default async function LoginPage(props: {
         </div>
       )}
 
-      {GOOGLE_SIGN_IN_ENABLED && (
-        <>
-          <form action={signInWithGoogle} className="mt-8">
-            <button type="submit" className={authSecondaryButtonClass}>
-              <GoogleIcon />
-              Continue with Google
-            </button>
-          </form>
+      <GoogleSignIn />
 
-          <AuthDivider />
-        </>
-      )}
-
-      <form action={signIn} className={GOOGLE_SIGN_IN_ENABLED ? "space-y-3" : "mt-8 space-y-3"}>
+      <form action={signIn} className="space-y-4">
         {safeNext && <input type="hidden" name="next" value={safeNext} />}
-        <p className="text-xs text-text-muted">Enter your email and password to log in</p>
         <EmailField />
-        <PasswordField />
+        <PasswordField
+          hint={
+            <Link href="/forgot-password" className="text-[13px] font-medium text-text-muted underline-offset-4 hover:text-text hover:underline">
+              Forgot your password?
+            </Link>
+          }
+        />
         <AuthSubmit label="Continue with email" className={`${authPrimaryButtonClass} mt-1`} />
       </form>
-
-      <p className="mt-4 text-sm text-text-muted">
-        <Link href="/forgot-password" className="font-medium text-text underline-offset-4 hover:underline">
-          Forgot your password?
-        </Link>
-      </p>
-
-      <p className="mt-4 text-sm text-text-muted">
-        No account?{" "}
-        <Link href="/signup" className="font-medium text-text underline-offset-4 hover:underline">
-          Create one
-        </Link>
-      </p>
     </AuthShell>
   );
 }

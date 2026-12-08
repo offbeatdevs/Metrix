@@ -6,6 +6,9 @@ import { HomeMotion } from "@/features/marketing/components/home/home-motion";
 import { HomeHero } from "@/features/marketing/components/home/hero";
 import { AnswerStory } from "@/features/marketing/components/home/answer-story";
 import { PageWire } from "@/features/marketing/components/home/page-wire";
+import { SmoothScroll } from "@/features/marketing/components/smooth-scroll";
+import { IntroPreloader } from "@/features/marketing/components/intro-preloader";
+import { INTRO_SCRIPT } from "@/lib/intro";
 import {
   AgenciesSection,
   AgencyFaqSection,
@@ -66,6 +69,12 @@ export default async function Home() {
   return (
     <HomeMotion>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
+      <noscript>
+        <style>{".mx-intro-sheet{display:none}"}</style>
+      </noscript>
+      <IntroPreloader />
+      <SmoothScroll />
       <LandingHeader isAuthenticated={isAuthenticated} />
       <main id="main">
         <HomeHero

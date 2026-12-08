@@ -34,7 +34,7 @@ export function parseDomain(raw: string): string | null {
   }
 }
 
-/** Same-page links ("Explore Northwind", "Follow one answer") glide to their section and take focus. */
+/** Same-page links ("Follow one answer") glide to their section and take focus. */
 function followAnswer(event: ReactMouseEvent<HTMLAnchorElement>) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const url = new URL(event.currentTarget.href);
@@ -63,9 +63,8 @@ function DomainEntry({ ctaLabel }: { ctaLabel: string }) {
   return (
     <form className="mqh-domain" onSubmit={startTrial} noValidate action="/signup" method="GET">
       <div className="mqh-domain-group" role="group" aria-label="Track your brand">
-        <label className="mqh-domain-mark" htmlFor={id}>
-          <Mark />
-          <span className="mqh-sr">Your brand’s website</span>
+        <label className="mqh-sr" htmlFor={id}>
+          Your brand’s website
         </label>
         <input
           id={id}
@@ -77,13 +76,14 @@ function DomainEntry({ ctaLabel }: { ctaLabel: string }) {
           spellCheck={false}
           autoCapitalize="none"
           enterKeyHint="go"
-          placeholder="Your brand’s website"
+          placeholder="Your website"
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           onChange={() => error && setError("")}
         />
         <button type="submit" aria-label={ctaLabel} title={ctaLabel}>
-          <span aria-hidden="true">↑</span>
+          <b>{ctaLabel}</b>
+          <span aria-hidden="true">→</span>
         </button>
       </div>
       {error && (
@@ -380,9 +380,6 @@ export function HomeHero({
               ) : (
                 <DomainEntry ctaLabel={ctaLabel} />
               )}
-              <Link href="/#example" onClick={followAnswer} className="mqh-example-link">
-                Explore Northwind <span aria-hidden="true">↓</span>
-              </Link>
             </div>
           </div>
         </div>

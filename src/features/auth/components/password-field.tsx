@@ -1,28 +1,34 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Lock } from "lucide-react";
-import { authInputClass } from "./auth-fields";
+import { Eye, EyeOff } from "lucide-react";
+import { authInputClass, authLabelClass } from "./auth-fields";
 
 export function PasswordField({
   label = "Password",
   placeholder = "Password",
   minLength,
   autoComplete = "current-password",
+  hint,
 }: {
   label?: string;
   placeholder?: string;
   minLength?: number;
   autoComplete?: string;
+  /** Sits opposite the label, e.g. a "Forgot password?" link. */
+  hint?: React.ReactNode;
 }) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div className="relative">
-      <label htmlFor="password" className="sr-only">
-        {label}
-      </label>
-      <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-faint" />
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between gap-3">
+        <label htmlFor="password" className={authLabelClass}>
+          {label}
+        </label>
+        {hint}
+      </div>
+      <div className="relative">
       <input
         id="password"
         type={visible ? "text" : "password"}
@@ -31,7 +37,7 @@ export function PasswordField({
         minLength={minLength}
         autoComplete={autoComplete}
         placeholder={placeholder}
-        className={`${authInputClass} pr-10`}
+        className={`${authInputClass} !pl-3.5 pr-10`}
       />
       <button
         type="button"
@@ -42,6 +48,7 @@ export function PasswordField({
       >
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
+      </div>
     </div>
   );
 }
