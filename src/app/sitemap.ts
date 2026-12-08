@@ -3,6 +3,7 @@ import { getPublishedBlogPosts } from "@/server/blog/service";
 import { PRODUCT_PAGES, PLATFORM_PAGES } from "@/content/marketing";
 import { compareEntries } from "@/content/compare";
 import { SITE_URL } from "@/config/site";
+import { isPausedRoute } from "@/config/paused-routes";
 import { CONTENT_UPDATED_ISO } from "@/lib/seo";
 
 // Rendered on every request, so a post published in the admin panel shows up in the
@@ -70,5 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticPages, ...productPages, ...platformPages, ...comparePages, ...blogPages];
+  return [...staticPages, ...productPages, ...platformPages, ...comparePages, ...blogPages].filter(
+    (page) => !isPausedRoute(page.url.slice(SITE_URL.length)),
+  );
 }

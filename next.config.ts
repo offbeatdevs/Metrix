@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 import { BLOG_REDIRECTS } from "./src/content/blog-redirects";
+import { PAUSED_ROUTES } from "./src/config/paused-routes";
 
 // Security headers for every response. The CSP is split on purpose:
 //  - ENFORCED: the directives that cannot break a page (no framing, no plugins,
@@ -48,6 +49,8 @@ const nextConfig: NextConfig = {
   // The free tool was renamed from "AI readiness checker" to "AI visibility checker" (the phrase people search).
   async redirects() {
     return [
+      // Temporary (307), so browsers and search engines don't remember it once a section returns.
+      ...PAUSED_ROUTES.map((route) => ({ source: `${route}/:path*`, destination: "/", permanent: false })),
       { source: "/tools/ai-readiness-checker", destination: "/tools/ai-visibility-checker", permanent: true },
       // The pricing comparison was published under the product's old name.
       { source: "/compare/visibility-os-pricing-india", destination: "/compare/metrix-pricing-india", permanent: true },

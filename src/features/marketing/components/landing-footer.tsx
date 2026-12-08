@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { MARKETED_ENGINES, ENGINE_META } from "@/config/engines";
 import { LOGO_MARK_PATH } from "@/components/brand/logo";
+import { isPausedRoute } from "@/config/paused-routes";
 import { CookieSettingsLink } from "./cookie-settings-link";
 import "./home/chrome.css";
 
@@ -49,6 +50,11 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   },
 ];
 
+// Paused sections drop out, along with any column that is left empty.
+const VISIBLE_COLUMNS = COLUMNS.map((col) => ({ ...col, links: col.links.filter((link) => !isPausedRoute(link.href)) })).filter(
+  (col) => col.links.length > 0,
+);
+
 /**
  * The Ink footer from the Framer landing: a sitemap for every marketing page, then the wordmark
  * row with the four primary links. `lead` renders above the sitemap (the home page puts its trial
@@ -69,7 +75,7 @@ export function LandingFooter({
       <div className="mx-footer-in">
         {lead}
         <nav aria-label="Site map" className="mx-footer-map">
-          {COLUMNS.map((col) => (
+          {VISIBLE_COLUMNS.map((col) => (
             <div key={col.title}>
               <h2>{col.title}</h2>
               <ul>
@@ -91,7 +97,7 @@ export function LandingFooter({
           </Link>
           <nav aria-label="Footer" className="mx-footer-links">
             <Link href="/#faq">FAQ</Link>
-            <Link href="/pricing">Pricing</Link>
+            {!isPausedRoute("/pricing") && <Link href="/pricing">Pricing</Link>}
             <Link href="/privacy">Privacy</Link>
             {isAuthenticated ? <Link href="/dashboard">Dashboard</Link> : <Link href="/login">Log in</Link>}
           </nav>

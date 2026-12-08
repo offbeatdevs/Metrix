@@ -5,19 +5,21 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { LOGO_MARK_PATH } from "@/components/brand/logo";
+import { isPausedRoute } from "@/config/paused-routes";
 import { useGlassNav } from "./home/use-glass-nav";
 import "./home/chrome.css";
 
 type NavItem = { label: string; href: string; target?: string; optional?: boolean };
 
 // Section links are home-page anchors, so they work from any marketing page.
-const SECTION_LINKS: NavItem[] = [
+const ALL_LINKS: NavItem[] = [
   { label: "Product", href: "/#product", target: "product" },
   { label: "How it works", href: "/#how-it-works", target: "how-it-works" },
   { label: "For agencies", href: "/#agencies", target: "agencies", optional: true },
   { label: "FAQ", href: "/#faq", target: "faq", optional: true },
   { label: "Pricing", href: "/pricing" },
 ];
+const SECTION_LINKS = ALL_LINKS.filter((item) => !isPausedRoute(item.href));
 
 function Mark() {
   return (
