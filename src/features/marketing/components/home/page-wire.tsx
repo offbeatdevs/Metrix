@@ -37,15 +37,8 @@ const SELECTORS: Record<WireChapter, Record<string, string>> = {
   Answer: {
     summary: ".mx-next-card",
   },
-  Measures: { rank: "[data-wire='rank'] h3", sources: "[data-wire='sources'] h3", visibility: "[data-wire='visibility'] h3" },
-  Setup: {
-    prompt: "[data-wire='prompt']",
-    brand: "[data-wire='brand'] h3",
-    question: "[data-wire='question'] h3",
-    run: "[data-wire='run'] h3",
-    steps: "[data-wire='steps']",
-    actions: "[data-wire='actions']",
-  },
+  Measures: { metrics: "[data-wire='metrics']" },
+  Setup: { card: "[data-wire='card']" },
   Agency: { report: "[data-wire='report']" },
   FAQ: { questions: "[data-wire='questions']" },
   Trial: { prompt: "[data-wire='trial-prompt']" },
@@ -54,7 +47,7 @@ const SELECTORS: Record<WireChapter, Record<string, string>> = {
 
 /** Everything the thread must never cross: it is masked out around these. */
 const SHIELD =
-  "h1,h2,h3,h4,p,a,button,input,summary,figure,blockquote,.mqh-domain-group,.mx-paper,.mx-next-card,.mx-chapter-nav,.mx-story-steps,.mx-suptitle,.mx-smallcap,.mx-clients,.mx-trial-quote,.mx-trial-mark,.mx-measures-card,.mx-missed";
+  "h1,h2,h3,h4,p,a,button,input,summary,figure,blockquote,.mqh-domain-group,.mx-paper,.mx-next-card,.mx-chapter-nav,.mx-story-steps,.mx-suptitle,.mx-smallcap,.mx-clients,.mx-trial-quote,.mx-trial-mark,.mx-metric,.mx-check,.mx-offer,.mx-engines-in";
 
 function route({ w, h, anchors }: Layout, chapter: WireChapter): Piece[] {
   const small = w < 700;
@@ -104,50 +97,19 @@ function route({ w, h, anchors }: Layout, chapter: WireChapter): Piece[] {
       bend(0.32, h);
       break;
     }
-    case "Measures":
-      if (["rank", "sources", "visibility"].every((key) => anchors[key] !== undefined)) {
-        for (const [i, key] of ["rank", "sources", "visibility"].entries()) {
-          const right = Math.max(4, anchors[`${key}Left`] - (small ? 8 : 11));
-          const target = anchors[key];
-          if (i === 0) {
-            bend(right / w, target, 0.55);
-            continue;
-          }
-          const bow = Math.max(3, right - (small ? 8 : 19));
-          const dy = target - y;
-          if (dy <= 0) continue;
-          pieces.push({
-            start: y,
-            end: target,
-            d: `M ${x} ${y} C ${x} ${y + dy * 0.23}, ${bow} ${y + dy * 0.25}, ${bow} ${y + dy * 0.5} S ${right} ${target - dy * 0.22}, ${right} ${target}`,
-          });
-          x = right;
-          y = target;
-        }
-      } else {
-        bend(0.42, h * 0.34);
-        bend(0.26, h * 0.74);
-      }
+    case "Measures": {
+      // Down the left margin past the cards, then across to where the setup chapter picks it up.
+      const margin = small ? 0.025 : 0.022;
+      bend(margin, anchor("metrics", 0.4));
+      bend(margin, anchor("metricsEnd", 0.88) - 30);
       bend(0.71, h, 0.68);
       break;
+    }
     case "Setup": {
-      const keys = ["prompt", "brand", "question", "run"];
-      if (keys.every((key) => anchors[key] !== undefined)) {
-        const across = Math.abs(anchors.brand - anchors.question) < 12 && anchors.questionLeft > anchors.brandLeft;
-        for (const [slot, key] of keys.entries()) {
-          const toX = across && slot > 0 ? anchors[`${key}Left`] + 12 : Math.max(4, anchors[`${key}Left`] - 9);
-          const toY = across && slot > 0 ? anchors.steps - 6 : (anchors[key] + anchors[`${key}End`]) / 2;
-          const rise = toY - y;
-          const path =
-            across && slot > 1
-              ? `M ${x} ${y} C ${x + (toX - x) * 0.32} ${y - 8}, ${x + (toX - x) * 0.68} ${toY - 8}, ${toX} ${toY}`
-              : `M ${x} ${y} C ${x} ${y + rise * 0.45}, ${toX} ${toY - rise * 0.44}, ${toX} ${toY}`;
-          pieces.push({ start: y, end: Math.max(y + 1, toY), d: path });
-          x = toX;
-          y = toY;
-        }
-      } else bend(small ? 0.1 : 0.91, anchor("steps", 0.45) - 12);
-      bend(0.4, anchor("actions", 0.82) + 12);
+      // Down the gap between the copy and the card; down the right margin when they stack.
+      const gap = small || anchors.cardLeft === undefined ? 0.975 : (anchors.cardLeft - 38) / w;
+      bend(gap, anchor("card", 0.16) + 40);
+      bend(gap, anchor("cardEnd", 0.82) - 20);
       bend(0.25, h);
       break;
     }
@@ -172,10 +134,13 @@ function route({ w, h, anchors }: Layout, chapter: WireChapter): Piece[] {
       bend(small ? 0.13 : 0.79, h * 0.74);
       bend(0.58, h, 0.66);
       break;
-    default:
-      bend(small ? 0.91 : 0.72, h * 0.28);
-      bend(small ? 0.24 : 0.46, anchor("nav", 0.72) - 4);
-      bend(0.12, h - (small ? 9 : 14));
+    default: {
+      // Down the right margin, clear of the offers and links, ending above the legal line.
+      const margin = small ? 0.975 : 0.978;
+      bend(margin, h * 0.2);
+      bend(margin, anchor("nav", 0.9) - 40);
+      bend(0.9, anchor("nav", 0.9) - 8);
+    }
   }
   return pieces;
 }
@@ -209,7 +174,7 @@ export function PageWire({ chapter }: { chapter: WireChapter }) {
         const b = node?.getBoundingClientRect();
         if (!node || !b?.width || !b.height) continue;
         const lift = parseFloat(getComputedStyle(node.closest("[data-reveal]") ?? node).translate.split(" ")[1] ?? "0") || 0;
-        anchors[name] = b.top - box.top - lift + (name === "mention" || chapter === "Measures" ? b.height / 2 : 0);
+        anchors[name] = b.top - box.top - lift + (name === "mention" ? b.height / 2 : 0);
         anchors[`${name}End`] = b.bottom - box.top - lift;
         anchors[`${name}Left`] = b.left - box.left;
         anchors[`${name}Right`] = b.right - box.left;
