@@ -4,7 +4,7 @@
 // fails loudly at first use instead of silently reading or writing someone
 // else's database. Change this constant only if the project is deliberately
 // migrated.
-export const SUPABASE_PROJECT_REF = "kawaszeeenakyznxgket";
+export const SUPABASE_PROJECT_REF = "dwwhndswqflrrsjybvlw";
 
 function jwtRef(key: string): string | null {
   try {

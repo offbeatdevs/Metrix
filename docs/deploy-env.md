@@ -6,7 +6,7 @@ Set these on your host. Never commit real values. Names only are listed here.
 | Variable | Notes |
 |---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://visibilityos.ai` |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project `kawaszeeenakyznxgket` only |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project `dwwhndswqflrrsjybvlw` only |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Never expose to the browser |
 | `OPENAI_API_KEY`, `GOOGLE_API_KEY`, `ANTHROPIC_API_KEY`, `PERPLEXITY_API_KEY`, `XAI_API_KEY` | Server only |
 | `GOOGLE_AI_MODE_API_URL`, `GOOGLE_AI_MODE_API_KEY`, `GOOGLE_AI_MODE_COST_USD` | Server only. Our search-data API for the Google AI Mode engine (off until set and the engine is activated) |

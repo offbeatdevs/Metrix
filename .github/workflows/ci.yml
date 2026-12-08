@@ -28,7 +28,7 @@ jobs:
       # Supabase guard checks the URL/key shape — no real secrets are used in CI.
       - run: pnpm build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: https://kawaszeeenakyznxgket.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiJ9.eyJyZWYiOiJrYXdhc3plZWVuYWt5em54Z2tldCIsInJvbGUiOiJhbm9uIn0.ci-placeholder
-          SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiJ9.eyJyZWYiOiJrYXdhc3plZWVuYWt5em54Z2tldCIsInJvbGUiOiJzZXJ2aWNlX3JvbGUifQ.ci-placeholder
+          NEXT_PUBLIC_SUPABASE_URL: https://dwwhndswqflrrsjybvlw.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiJ9.eyJyZWYiOiJkd3dobmRzd3FmbHJyc2p5YnZsdyIsInJvbGUiOiJhbm9uIn0.ci-placeholder
+          SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiJ9.eyJyZWYiOiJkd3dobmRzd3FmbHJyc2p5YnZsdyIsInJvbGUiOiJzZXJ2aWNlX3JvbGUifQ.ci-placeholder
           NEXT_PUBLIC_SITE_URL: https://example.com
