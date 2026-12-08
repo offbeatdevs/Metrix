@@ -35,10 +35,7 @@ interface Layout {
 const SELECTORS: Record<WireChapter, Record<string, string>> = {
   Hero: { preview: "[data-wire='preview']", mention: "[data-wire='mention']" },
   Answer: {
-    mention: ".mx-saved-answer mark",
-    excerpt: ".mx-saved-answer",
     summary: ".mx-next-card",
-    sources: '.mx-reading[data-chapter="2"]',
   },
   Measures: { rank: "[data-wire='rank'] h3", sources: "[data-wire='sources'] h3", visibility: "[data-wire='visibility'] h3" },
   Setup: {
@@ -57,7 +54,7 @@ const SELECTORS: Record<WireChapter, Record<string, string>> = {
 
 /** Everything the thread must never cross: it is masked out around these. */
 const SHIELD =
-  "h1,h2,h3,h4,p,a,button,input,summary,figure,blockquote,.mqh-domain-group,.mx-paper,.mx-next-card,.mx-chapter-nav,.mx-tabs,.mx-suptitle,.mx-smallcap,.mx-clients,.mx-trial-quote,.mx-trial-mark,.mx-measures-card,.mx-missed";
+  "h1,h2,h3,h4,p,a,button,input,summary,figure,blockquote,.mqh-domain-group,.mx-paper,.mx-next-card,.mx-chapter-nav,.mx-story-steps,.mx-suptitle,.mx-smallcap,.mx-clients,.mx-trial-quote,.mx-trial-mark,.mx-measures-card,.mx-missed";
 
 function route({ w, h, anchors }: Layout, chapter: WireChapter): Piece[] {
   const small = w < 700;
@@ -98,13 +95,11 @@ function route({ w, h, anchors }: Layout, chapter: WireChapter): Piece[] {
       });
       x = w * end;
       y = b;
-      if (anchors.mention !== undefined && anchors.excerptLeft !== undefined) {
-        bend(Math.max(0.015, (anchors.excerptLeft - 4) / w), anchors.mention, 0.57);
-      }
+      // Down the left margin, clear of the walkthrough, then back in under the summary card.
+      const margin = small ? 0.025 : 0.035;
       const summary = anchor("summary", 0.88);
-      bend(small ? 0.87 : 0.53, summary * 0.3);
-      bend(small ? 0.12 : 0.37, summary * 0.55);
-      bend(small ? 0.91 : 0.78, summary * 0.78);
+      bend(margin, b + Math.min(260, summary * 0.15));
+      bend(margin, summary * 0.82);
       bend(0.22, summary);
       bend(0.32, h);
       break;
