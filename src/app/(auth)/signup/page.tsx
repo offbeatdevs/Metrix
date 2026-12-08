@@ -1,17 +1,13 @@
-import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import { authErrorMessage } from "@/lib/auth-errors";
-import Link from "next/link";
-import { signUp, signInWithGoogle } from "../login/actions";
+import { signUp } from "../login/actions";
 import { ErrorBanner, SuccessBanner } from "@/components/ui/app-kit";
 import { AuthShell } from "@/features/auth/components/auth-shell";
 import { AuthSubmit } from "@/features/auth/components/auth-submit";
 import {
-  AuthDivider,
   EmailField,
   authPrimaryButtonClass,
-  authSecondaryButtonClass,
 } from "@/features/auth/components/auth-fields";
-import { GoogleIcon } from "@/features/auth/components/google-icon";
+import { GoogleSignIn } from "@/features/auth/components/google-sign-in";
 import { PasswordField } from "@/features/auth/components/password-field";
 import { SignupTracker } from "@/features/auth/components/signup-tracker";
 import { PendingDomain } from "@/features/auth/components/pending-domain";
@@ -51,32 +47,13 @@ export default async function SignupPage(props: {
         </div>
       )}
 
-      {GOOGLE_SIGN_IN_ENABLED && (
-        <>
-          <form action={signInWithGoogle} className="mt-8">
-            <button type="submit" className={authSecondaryButtonClass}>
-              <GoogleIcon />
-              Continue with Google
-            </button>
-          </form>
+      <GoogleSignIn />
 
-          <AuthDivider />
-        </>
-      )}
-
-      <form action={signUp} className={GOOGLE_SIGN_IN_ENABLED ? "space-y-3" : "mt-8 space-y-3"}>
-        <p className="text-xs text-text-muted">Enter your email to create an account</p>
+      <form action={signUp} className="space-y-3">
         <EmailField />
         <PasswordField placeholder="Password (8+ characters)" minLength={8} autoComplete="new-password" />
         <AuthSubmit label="Create account" className={`${authPrimaryButtonClass} mt-1`} />
       </form>
-
-      <p className="mt-8 text-sm text-text-muted">
-        Already have an account?{" "}
-        <Link href="/login" className="font-medium text-text underline-offset-4 hover:underline">
-          Log in
-        </Link>
-      </p>
     </AuthShell>
   );
 }
