@@ -1,19 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { createOrg } from "@/app/(workspace)/dashboard/actions";
-import { Modal } from "@/components/ui/modal";
 import { ErrorBanner } from "@/components/ui/app-kit";
 import { LightHeader } from "@/features/workspace/components/light-header";
 import { StudioEmpty } from "@/features/dashboard/components/studio-empty";
-import { CreateWorkspaceDetails } from "@/features/workspace/components/workspace-picker";
 
 /**
- * /dashboard for someone with no workspace yet: the workspace name + plan form opens on arrival,
- * so a new user goes straight to setup and their first check instead of an intro deck. The page
- * behind it stays available once the form is closed. Users who already have a workspace get the
- * regular WorkspacePicker instead.
+ * /dashboard for someone with no workspace yet: a welcome page with the workspace name form at the
+ * top and a short sample story below it. No dialog opens on arrival; the form on the page is the way
+ * in. Users who already have a workspace get the regular WorkspacePicker instead.
  */
 /** A paid plan with no workspace yet (0076): the plan and credits are already theirs. */
 export type ActivePlanNotice = { plan: string; credits: number | null };
@@ -29,15 +24,6 @@ export function WorkspaceOnboarding({
   error?: string;
   activePlan?: ActivePlanNotice | null;
 }) {
-  const [creating, setCreating] = useState(!error);
-  const [name, setName] = useState("");
-
-  const openCreate = () => setCreating(true);
-  const closeCreate = () => {
-    setCreating(false);
-    setName("");
-  };
-
   return (
     <div className="app-atmosphere workspace-ui relative isolate flex h-dvh flex-col overflow-hidden text-text">
       <LightHeader userEmail={userEmail} maxWidth="max-w-6xl" />
@@ -62,17 +48,8 @@ export function WorkspaceOnboarding({
             </p>
           </div>
         )}
-        <StudioEmpty userEmail={userEmail} userName={userName} onOpenCreate={openCreate} />
+        <StudioEmpty userEmail={userEmail} userName={userName} />
       </main>
-
-      <Modal
-        open={creating}
-        onClose={closeCreate}
-        overlayClassName="modal-signal-overlay backdrop-blur-[8px]"
-        maxWidth="max-w-lg"
-      >
-        <CreateWorkspaceDetails action={createOrg} name={name} setName={setName} onClose={closeCreate} />
-      </Modal>
     </div>
   );
 }

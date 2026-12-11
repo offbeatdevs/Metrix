@@ -11,6 +11,7 @@ import {
   Building2,
   Check,
   Clock3,
+  CreditCard,
   Globe,
   LoaderCircle,
   MessageSquare,
@@ -45,12 +46,6 @@ type Workspace = {
   role: string;
 };
 
-const TRIAL_PERKS = [
-  `${TRIAL_DEF.days}-day free trial, ${TRIAL_DEF.credits} credits`,
-  `${TRIAL_DEF.engineName} and ${TRIAL_DEF.prompts} prompts included`,
-  "Upgrade anytime from Billing",
-];
-
 // Mirrors the real setup flow: workspace here, then the brand onboarding
 // wizard (brand profile → prompts → engines + first check).
 const SETUP_STEPS = [
@@ -83,7 +78,7 @@ const BUYER_QUESTIONS = [
   "Which tools improve how brands appear in ChatGPT?",
 ];
 
-function BuyerQuestionStream() {
+function BuyerQuestionStream({ className = "mt-6 max-w-lg" }: { className?: string }) {
   const [question, setQuestion] = useState(0);
 
   useEffect(() => {
@@ -95,7 +90,7 @@ function BuyerQuestionStream() {
   }, []);
 
   return (
-    <div className="relative mt-6 max-w-lg overflow-hidden rounded-xl border border-line bg-canvas/65 px-4 pt-3.5 pb-3 backdrop-blur-sm">
+    <div className={`relative overflow-hidden rounded-xl border border-line bg-canvas/65 px-4 pt-3.5 pb-3 backdrop-blur-sm ${className}`}>
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] text-text-faint uppercase">
           <span className="relative flex h-1.5 w-1.5">
@@ -104,7 +99,6 @@ function BuyerQuestionStream() {
           </span>
           Live buyer question
         </span>
-        <span className="font-mono text-[10px] text-text-faint">Analyzing 5 engines</span>
       </div>
       <p key={question} className="mt-2.5 min-h-10 animate-in text-sm leading-snug font-medium tracking-[-0.01em] text-text duration-500 fade-in slide-in-from-bottom-1">
         “{BUYER_QUESTIONS[question]}”
@@ -297,11 +291,6 @@ export type AccountSummary = {
 };
 
 type Tone = "positive" | "warn" | "danger";
-const TONE_CLASS: Record<Tone, string> = {
-  positive: "bg-signal-wash text-signal-strong ring-signal/25",
-  warn: "bg-amber-wash text-amber ring-amber/25",
-  danger: "bg-red-wash text-red ring-red/25",
-};
 
 function planName(plan: string) {
   return plan === "trial" ? "Free trial" : plan.charAt(0).toUpperCase() + plan.slice(1);
@@ -330,203 +319,309 @@ function planStanding(account: AccountSummary, now: number | null): { badge: str
   }
 }
 
-function UsageRow({ label, value, of, pct, low, hint }: { label: string; value: string; of?: string; pct?: number | null; low?: boolean; hint?: string }) {
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3 text-[12px] text-text-muted">
-        <span>{label}</span>
-        <span>
-          <span className="text-[14px] font-semibold text-text tabular-nums">{value}</span>
-          {of && <span className="tabular-nums"> / {of}</span>}
-        </span>
-      </div>
-      {pct != null && (
-        <span role="progressbar" aria-label={label} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="mt-2 block h-1.5 overflow-hidden rounded-full bg-canvas ring-1 ring-line ring-inset">
-          <span className="block h-full rounded-full transition-[width] duration-500" style={{ width: `${pct}%`, background: low ? "var(--color-chart-negative)" : "var(--color-chart-positive)" }} />
-        </span>
-      )}
-      {hint && <p className={`mt-1 text-[11.5px] ${low ? "text-red" : "text-text-faint"}`}>{hint}</p>}
-    </div>
-  );
-}
-
 /** "Your plan" card: plan name, standing, credits and prompts left, and the way to billing. */
+/** Dark plan card: trial countdown or renewal, a credits ring and prompt usage. */
 function PlanPanel({ account, now }: { account: AccountSummary; now: number | null }) {
   const standing = planStanding(account, now);
   const isTrial = account.plan === "trial";
   const needsAction = isTrial || standing.tone === "danger";
 
   const credits = account.creditsLeft != null ? Math.max(0, account.creditsLeft) : null;
-  const creditPct = credits != null && !isTrial && account.creditsMonthly > 0 ? Math.min(100, Math.round((credits / account.creditsMonthly) * 100)) : null;
-  const creditHint =
-    account.termActive === false
+  const creditsOf = isTrial ? TRIAL_DEF.credits : account.creditsMonthly;
+  const creditPct = credits != null && creditsOf > 0 ? Math.min(100, Math.round((credits / creditsOf) * 100)) : null;
+  const creditHint = isTrial
+    ? "Included with your trial"
+    : account.termActive === false
       ? "Renew to get new credits"
       : account.creditsResetOn
-        ? `Refills ${formatDate(account.creditsResetOn)} · shared by all workspaces`
+        ? `Refills ${formatDate(account.creditsResetOn)}`
         : "Shared by all your workspaces";
   const promptPct = account.promptsMax ? Math.min(100, Math.round((account.promptsUsed / account.promptsMax) * 100)) : null;
+  const toneDot = standing.tone === "danger" ? "bg-red" : standing.tone === "warn" ? "bg-amber" : "bg-chart-positive";
+
+  // Ring geometry
+  const R = 30;
+  const C = 2 * Math.PI * R;
 
   return (
-    <div className="animate-rise-in w-full rounded-2xl border border-line bg-paper/90 p-5 shadow-[0_20px_40px_-30px_rgba(23,26,31,0.45)] backdrop-blur lg:w-[320px]">
+    <div className="animate-rise-in relative isolate w-full overflow-hidden rounded-[22px] bg-ink p-5 text-white shadow-[0_40px_70px_-40px_rgba(23,26,31,0.75)]">
+      <span aria-hidden className="animate-ambient-drift absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-signal/25 blur-[70px]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-semibold tracking-[0.08em] text-text-faint uppercase">Your plan</span>
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11.5px] font-medium ring-1 ring-inset ${TONE_CLASS[standing.tone]}`}>
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current" />
+        <span className="text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">Your plan</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] font-medium text-white/85 ring-1 ring-white/10 ring-inset">
+          <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${toneDot}`} />
           {standing.badge}
         </span>
       </div>
-      <p className="font-display mt-2 text-[26px] leading-none font-bold tracking-[-0.03em] text-text">{planName(account.plan)}</p>
-      <p className={`mt-1.5 text-[12.5px] ${standing.tone === "danger" ? "text-red" : "text-text-muted"}`}>{standing.detail}</p>
 
-      <div className="mt-4 space-y-3.5 border-t border-line pt-4">
-        {credits != null && (
-          <UsageRow
-            label="Credits left"
-            value={formatCredits(credits)}
-            of={creditPct != null ? formatCredits(account.creditsMonthly) : undefined}
-            pct={creditPct}
-            low={account.termActive === false || (creditPct != null && creditPct <= 15)}
-            hint={creditHint}
-          />
-        )}
-        {account.promptsMax != null && (
-          <UsageRow
-            label="Prompts used"
-            value={account.promptsUsed.toLocaleString("en-US")}
-            of={account.promptsMax.toLocaleString("en-US")}
-            pct={promptPct}
-            low={promptPct != null && promptPct >= 90}
-          />
-        )}
+      <div className="mt-4 flex items-center gap-4">
+        {credits != null && creditPct != null ? (
+          <div className="relative h-[76px] w-[76px] shrink-0">
+            <svg viewBox="0 0 76 76" className="h-full w-full -rotate-90" aria-hidden>
+              <circle cx="38" cy="38" r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
+              <circle
+                cx="38"
+                cy="38"
+                r={R}
+                fill="none"
+                stroke="var(--color-signal)"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray={C}
+                strokeDashoffset={C * (1 - creditPct / 100)}
+                className="transition-[stroke-dashoffset] duration-1000 ease-out"
+              />
+            </svg>
+            <span className="absolute inset-0 grid place-items-center text-center">
+              <span>
+                <span className="font-display block text-[20px] leading-none font-bold tabular-nums">{formatCredits(credits)}</span>
+                <span className="block text-[9.5px] tracking-[0.08em] text-white/50 uppercase">credits</span>
+              </span>
+            </span>
+          </div>
+        ) : null}
+        <div className="min-w-0">
+          <p className="font-display text-[24px] leading-none font-bold tracking-[-0.03em]">{planName(account.plan)}</p>
+          <p className={`mt-1.5 text-[12.5px] ${standing.tone === "danger" ? "text-red" : "text-white/55"}`}>{standing.detail}</p>
+          {credits != null && <p className="mt-1 text-[11.5px] text-white/40">{creditHint}</p>}
+        </div>
       </div>
+
+      {account.promptsMax != null && (
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <div className="flex items-baseline justify-between text-[12.5px]">
+            <span className="text-white/55">Prompts used</span>
+            <span className="font-mono tabular-nums">
+              <span className="text-white">{account.promptsUsed.toLocaleString("en-US")}</span>
+              <span className="text-white/40"> / {account.promptsMax.toLocaleString("en-US")}</span>
+            </span>
+          </div>
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
+            <span className="block h-full rounded-full bg-signal transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(promptPct ?? 0, 2)}%` }} />
+          </span>
+        </div>
+      )}
 
       <Link
         href={needsAction ? "/billing#plans" : "/billing"}
-        className={`mt-4 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold transition-colors ${
-          needsAction ? "bg-text text-paper hover:bg-text/90" : "border border-line bg-paper text-text hover:border-text-faint"
+        className={`group mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition-colors ${
+          needsAction ? "bg-white text-ink hover:bg-white/90" : "bg-white/[0.08] text-white ring-1 ring-white/10 ring-inset hover:bg-white/[0.12]"
         }`}
       >
-        {isTrial ? "Upgrade plan" : standing.tone === "danger" ? "Renew plan" : "Manage plan & billing"}
-        <ArrowUpRight className="h-3.5 w-3.5" />
+        {isTrial ? "See plans" : standing.tone === "danger" ? "Renew plan" : "Manage plan & billing"}
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </Link>
     </div>
   );
 }
 
-/** Landing-style hero: engine wash, hairline grid, headline, summary stats. */
-function WorkspacesHero({
-  workspaces,
-  userEmail,
-  userName,
-  now,
-  onCreate,
-  createDisabled,
-  account,
-}: {
-  workspaces: Workspace[];
-  userEmail: string;
-  userName: string | null;
-  now: number | null;
-  onCreate: () => void;
-  createDisabled: boolean;
-  account: AccountSummary | null;
-}) {
-  const tracked = new Set<EngineId>();
-  for (const ws of workspaces) for (const id of ws.engineIds) if (isEngineId(id)) tracked.add(id);
-  const brands = workspaces.reduce((sum, ws) => sum + ws.projectCount, 0);
-  const latest = workspaces.map((ws) => ws.lastCheckAt).filter((v): v is string => Boolean(v)).sort().at(-1) ?? null;
+/** "gaurav.sharma@x.com" -> "Gaurav"; long or odd names fall back to null so the greeting stays generic. */
+function shortFirstName(nameOrEmail: string): string | null {
+  const name = firstName(nameOrEmail);
+  return name !== "there" && name.length <= 12 && !/\d/.test(name) ? name : null;
+}
+
+function todayLabel(now: number | null) {
+  if (now === null) return "";
+  return new Date(now).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+}
+
+/** Slim top bar: greeting, date and which assistants are tracked. */
+function GreetingBar({ name, now, tracked }: { name: string | null; now: number | null; tracked: Set<EngineId> }) {
+  return (
+    <div className="animate-rise-in flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="font-mono text-[11.5px] text-text-faint">{todayLabel(now) || " "}</p>
+        <h1 className="font-display mt-1 text-[28px] leading-tight font-bold tracking-[-0.035em] text-text sm:text-[32px]">
+          {greetingFor(now)}
+          {name ? `, ${name}` : ""}.
+        </h1>
+      </div>
+      <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-paper/80 py-1 pr-3.5 pl-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur">
+        <span className="flex -space-x-1.5">
+          {MARKETED_ENGINES.map((id) => (
+            <span
+              key={id}
+              title={ENGINE_META[id].label}
+              className={`grid h-6 w-6 place-items-center rounded-full border border-line bg-paper ${tracked.has(id) || tracked.size === 0 ? "" : "opacity-40"}`}
+            >
+              <EngineLogo id={id} variant="brand" className="h-3 w-3 text-text" />
+            </span>
+          ))}
+        </span>
+        <span className="text-[12.5px] font-medium text-text-muted">{tracked.size > 0 ? `Tracking ${tracked.size} of 5 assistants` : "5 AI assistants ready"}</span>
+      </div>
+    </div>
+  );
+}
+
+/** The five assistants circling the workspace: what Metrix is about to look at. */
+function EngineOrbit({ name, checked }: { name: string; checked: boolean }) {
+  const radius = 96;
+  return (
+    <div className="relative mx-auto grid aspect-square w-full max-w-[260px] place-items-center">
+      <span aria-hidden className="absolute inset-[8%] rounded-full border border-white/10" />
+      <span aria-hidden className="absolute inset-[24%] rounded-full border border-dashed border-white/10" />
+      <span aria-hidden className="absolute inset-[30%] animate-ping rounded-full bg-signal/10 [animation-duration:3s] motion-reduce:animate-none" />
+      <div className="absolute inset-0 animate-[spin_40s_linear_infinite] motion-reduce:animate-none">
+        {MARKETED_ENGINES.map((id, i) => {
+          const angle = (i / MARKETED_ENGINES.length) * Math.PI * 2 - Math.PI / 2;
+          return (
+            <span
+              key={id}
+              className="absolute top-1/2 left-1/2"
+              style={{ transform: `translate(calc(-50% + ${Math.cos(angle) * radius}px), calc(-50% + ${Math.sin(angle) * radius}px))` }}
+            >
+              <span className="grid h-10 w-10 animate-[spin_40s_linear_infinite_reverse] place-items-center rounded-full bg-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.6)] motion-reduce:animate-none">
+                <EngineLogo id={id} variant="brand" className="h-[18px] w-[18px] text-ink" />
+              </span>
+            </span>
+          );
+        })}
+      </div>
+      <div className="relative flex flex-col items-center gap-2 text-center">
+        <EntityAvatar name={name} size="xl" />
+        <span className="max-w-[12ch] truncate text-[12.5px] font-semibold text-white">{name}</span>
+        <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[10.5px] text-white/60 ring-1 ring-white/10 ring-inset">
+          {checked ? "Being tracked" : "Visibility: unknown"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The spotlight: one workspace, one next step, the setup journey and a live orbit. */
+function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number | null }) {
+  // One workspace in the spotlight, the most actionable first: brands but never checked, then no brand
+  // yet, then the most recently checked. Everything on the card is about that workspace.
+  const byRecent = [...workspaces].sort((a, b) => (b.lastCheckAt ?? "").localeCompare(a.lastCheckAt ?? ""));
+  const focus =
+    workspaces.find((ws) => ws.projectCount > 0 && !ws.lastCheckAt) ?? workspaces.find((ws) => ws.projectCount === 0) ?? byRecent[0];
   const liveCount = workspaces.filter((ws) => statusOf(ws.lastCheckAt, now) === "live").length;
 
-  const stats = [
-    { value: String(workspaces.length), label: workspaces.length === 1 ? "Workspace" : "Workspaces" },
-    { value: String(brands), label: brands === 1 ? "Brand tracked" : "Brands tracked" },
-    { value: formatRelative(latest, now), label: "Last check" },
+  const steps = [
+    { title: "Workspace", body: "Created", done: true },
+    { title: "Brand", body: "Add the website", done: focus.projectCount > 0 },
+    { title: "Questions", body: "What buyers ask", done: focus.promptsLeft < focus.promptsMax },
+    { title: "First report", body: "Run a check", done: Boolean(focus.lastCheckAt) },
   ];
+  const doneCount = steps.filter((s) => s.done).length;
+  const currentIndex = steps.findIndex((s) => !s.done);
+
+  const stage: "brand" | "check" | "live" = focus.projectCount === 0 ? "brand" : !focus.lastCheckAt ? "check" : "live";
+  const copy = {
+    brand: {
+      eyebrow: "Up next",
+      title: (
+        <>
+          Find out what AI says about <span className="text-signal">{focus.name.trim()}</span>.
+        </>
+      ),
+      body: "Add your brand's website. We'll suggest the questions your buyers ask, then check five AI assistants for you.",
+      cta: { href: `/orgs/${focus.id}/projects/new`, label: "Add your first brand", icon: Plus },
+    },
+    check: {
+      eyebrow: "Up next",
+      title: (
+        <>
+          Your first report is <span className="text-signal">one click away</span>.
+        </>
+      ),
+      body: "Brand and questions are set. Run a check to see where you appear, who beats you and why.",
+      cta: { href: `/orgs/${focus.id}`, label: "Run your first check", icon: Radar },
+    },
+    live: {
+      eyebrow: liveCount > 1 ? `${liveCount} workspaces live` : statusOf(focus.lastCheckAt, now) === "live" ? "Live" : "Worth a look",
+      title:
+        statusOf(focus.lastCheckAt, now) === "live" ? (
+          <>
+            <span className="text-signal">{focus.name.trim()}</span> was checked {formatRelative(focus.lastCheckAt, now).toLowerCase()}.
+          </>
+        ) : (
+          <>
+            Time for a <span className="text-signal">fresh check</span>.
+          </>
+        ),
+      body: "See what changed since the last check, which competitors moved and what to fix next.",
+      cta: { href: `/orgs/${focus.id}`, label: `Open ${focus.name.trim()}`, icon: ArrowUpRight },
+    },
+  }[stage];
+  const CtaIcon = copy.cta.icon;
 
   return (
-    <section className="relative isolate overflow-hidden rounded-[28px] border border-line bg-paper px-6 py-8 shadow-[0_40px_80px_-56px_rgba(23,26,31,0.45)] sm:px-10 sm:py-10">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-20 opacity-[0.14] blur-[70px]"
-        style={{
-          backgroundImage:
-            "radial-gradient(45% 55% at 10% 0%, var(--color-engine-gemini), transparent 60%), radial-gradient(40% 50% at 90% 10%, var(--color-engine-chatgpt), transparent 60%), radial-gradient(45% 55% at 75% 100%, var(--color-engine-grok), transparent 65%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-60 [mask-image:radial-gradient(ellipse_80%_70%_at_30%_0%,black,transparent)]"
-      />
+    <section className="animate-rise-in relative isolate overflow-hidden rounded-[28px] bg-ink text-white shadow-[0_50px_90px_-50px_rgba(23,26,31,0.8)]" style={{ animationDelay: "60ms" }}>
+      <span aria-hidden className="animate-ambient-drift absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-signal/25 blur-[110px]" />
+      <span aria-hidden className="animate-ambient-drift-reverse absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-engine-gemini/20 blur-[110px]" />
+      <span aria-hidden className="absolute inset-0 -z-10 bg-line-grid opacity-[0.06] [mask-image:radial-gradient(70%_80%_at_70%_40%,black,transparent)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
 
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="animate-rise-in">
-          <div className="inline-flex items-center gap-2.5 rounded-full border border-line bg-paper py-1 pr-3.5 pl-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            <span className="flex items-center -space-x-2">
-              {MARKETED_ENGINES.map((id) => (
-                <span
-                  key={id}
-                  title={`${ENGINE_META[id].label}${tracked.has(id) ? "" : " (not tracked)"}`}
-                  className={`grid h-6 w-6 place-items-center rounded-full border bg-paper transition-opacity ${tracked.has(id) ? "border-line" : "border-dashed border-line opacity-40"}`}
-                >
-                  <EngineLogo id={id} variant="brand" className="h-3 w-3 text-text" />
-                </span>
-              ))}
+      <div className="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50 uppercase">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
             </span>
-            <span className="text-[12.5px] font-medium text-text-muted">
-              Tracking {tracked.size} of 5 AI assistants
-            </span>
-          </div>
-
-          <h1 className="font-display mt-5 max-w-[20ch] text-[34px] leading-[1.04] font-bold tracking-[-0.04em] text-balance text-text sm:text-[44px]">
-            {greetingFor(now)}, {firstName(userName ?? userEmail)}.{" "}
-            <span
-              className="bg-clip-text text-transparent"
-              style={{ backgroundImage: `linear-gradient(100deg, ${ENGINE_META.gemini.colorVar}, ${ENGINE_META.chatgpt.colorVar} 55%, ${ENGINE_META.grok.colorVar})` }}
-            >
-              {liveCount > 0 ? `${liveCount} live ${liveCount === 1 ? "signal" : "signals"}.` : "Ready when you are."}
-            </span>
-          </h1>
-          <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-pretty text-text-muted">
-            Each workspace holds the brands you track for one agency or client. Pick one to see what AI says about it today.
+            {copy.eyebrow}
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onCreate}
-              disabled={createDisabled}
-              title={createDisabled ? "Your plan's workspaces are all in use" : undefined}
-              className="group inline-flex h-12 items-center gap-2 rounded-full bg-text px-6 text-[15px] font-semibold text-paper shadow-[0_14px_30px_-14px_rgba(23,26,31,0.75)] transition-[transform,box-shadow] hover:shadow-[0_18px_38px_-14px_rgba(23,26,31,0.6)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-            >
-              <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
-              New workspace
-            </button>
-            <Link
-              href="/account"
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-[14px] font-medium text-text transition-colors hover:border-text-faint"
-            >
-              <UserRound className="h-4 w-4 text-text-muted" />
-              Manage account
-            </Link>
-            {createDisabled && <p className="text-xs text-text-faint">All your plan&apos;s workspaces are in use. Upgrade for more Competitor Strength.</p>}
-          </div>
+          <h2 className="font-display mt-4 max-w-[18ch] text-[30px] leading-[1.05] font-bold tracking-[-0.04em] text-balance sm:text-[40px]">{copy.title}</h2>
+          <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-pretty text-white/60">{copy.body}</p>
+          <Link
+            href={copy.cta.href}
+            className="group mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-signal px-5 text-[14.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_14px_30px_-14px_var(--color-signal)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-signal-strong active:scale-[0.98]"
+          >
+            <CtaIcon className="h-4 w-4" />
+            {copy.cta.label}
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
-
-        {account && <PlanPanel account={account} now={now} />}
+        <div className="hidden md:block">
+          <EngineOrbit name={focus.name.trim()} checked={Boolean(focus.lastCheckAt)} />
+        </div>
       </div>
 
-      <dl className="mt-8 grid grid-cols-2 gap-y-5 border-t border-line pt-6 sm:flex sm:divide-x sm:divide-line">
-        {stats.map((s, i) => (
-          <div key={s.label} className="animate-rise-in sm:flex-1 sm:px-6 sm:first:pl-0" style={{ animationDelay: `${80 + i * 60}ms` }}>
-            <dt className="font-display text-[24px] leading-none font-bold tracking-tight text-text tabular-nums">{s.value}</dt>
-            <dd className="mt-1.5 text-[12px] text-text-muted">{s.label}</dd>
+      {doneCount < steps.length && (
+        <div className="border-t border-white/10 bg-white/[0.03] px-6 py-5 sm:px-8">
+          <div className="flex items-baseline justify-between">
+            <p className="text-[10.5px] font-semibold tracking-[0.18em] text-white/45 uppercase">Your setup</p>
+            <p className="font-mono text-[11px] text-white/45 tabular-nums">
+              {doneCount}/{steps.length}
+            </p>
           </div>
-        ))}
-      </dl>
+          <ol className="relative mt-4 grid grid-cols-4 gap-2">
+            <span aria-hidden className="absolute top-3 right-[12.5%] left-[12.5%] h-px bg-white/10" />
+            <span
+              aria-hidden
+              className="absolute top-3 left-[12.5%] h-px origin-left bg-signal transition-[width] duration-1000 ease-out"
+              style={{ width: `${(Math.max(0, doneCount - 1) / (steps.length - 1)) * 75}%` }}
+            />
+            {steps.map((step, i) => {
+              const current = i === currentIndex;
+              return (
+                <li key={step.title} className="relative flex flex-col items-center text-center">
+                  <span
+                    className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-[10.5px] font-semibold ${
+                      step.done ? "bg-signal text-white" : current ? "bg-white text-ink shadow-[0_0_0_4px_rgba(240,90,54,0.35)]" : "bg-ink text-white/40 ring-1 ring-white/15"
+                    }`}
+                  >
+                    {step.done ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
+                  </span>
+                  <span className={`mt-2 text-[12px] ${step.done ? "text-white/55" : current ? "font-semibold text-white" : "text-white/40"}`}>{step.title}</span>
+                  <span className="mt-0.5 hidden text-[10.5px] text-white/35 sm:block">{step.body}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }
 
-function WorkspaceCard({
+/** One workspace as a scannable row: status, assistants, brands, prompts, last check. */
+function WorkspaceRow({
   ws,
   now,
   index,
@@ -542,149 +637,171 @@ function WorkspaceCard({
 }) {
   // Only the owner can delete a workspace (database policy, migration 0063).
   const canManage = ws.role === "owner";
-  const status = STATUS[statusOf(ws.lastCheckAt, now)];
+  const statusKey = statusOf(ws.lastCheckAt, now);
+  const status = STATUS[statusKey];
   const engines = new Set(ws.engineIds);
   const fuel = ws.promptsMax > 0 ? ws.promptsLeft / ws.promptsMax : 0;
   const fuelColor = fuel > 0.5 ? "var(--color-chart-positive)" : fuel > 0.2 ? "var(--color-chart-neutral)" : "var(--color-chart-negative)";
 
   return (
-    <article
-      className="animate-rise-in group relative flex flex-col overflow-hidden surface-panel transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:border-text-faint/50 hover:shadow-[0_30px_60px_-36px_rgba(23,26,31,0.4)]"
-      style={{ animationDelay: `${120 + index * 60}ms` }}
+    <li
+      className="animate-rise-in group relative grid grid-cols-1 items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-canvas/60 sm:px-5 lg:grid-cols-[minmax(0,1fr)_136px_56px_96px_auto]"
+      style={{ animationDelay: `${120 + index * 50}ms` }}
     >
-      <div className="flex items-start justify-between gap-3 p-5 pb-4">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <EntityAvatar name={ws.name} size="lg" />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="truncate text-[16px] font-semibold tracking-[-0.01em] text-text">{ws.name.trim()}</h2>
-              {ws.plan !== accountPlan && (
-                <span title="Billed to the workspace owner's plan" className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 text-[11px] font-medium text-text-muted ring-1 ring-line ring-inset">{planName(ws.plan)}</span>
-              )}
-            </div>
-            <p className="mt-0.5 text-xs text-text-faint">
-              <span className="capitalize">{ws.role}</span> · Created {formatDate(ws.createdAt)}
-            </p>
+      <div className="flex min-w-0 items-center gap-3">
+        <EntityAvatar name={ws.name} size="md" />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <Link href={`/orgs/${ws.id}`} className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-text after:absolute after:inset-0 hover:underline">
+              {ws.name.trim()}
+            </Link>
+            {ws.plan !== accountPlan && (
+              <span title="Billed to the workspace owner's plan" className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 text-[10.5px] font-medium text-text-muted ring-1 ring-line ring-inset">
+                {planName(ws.plan)}
+              </span>
+            )}
           </div>
-        </div>
-
-        <DropdownMenu.Root modal={false}>
-          <DropdownMenu.Trigger asChild>
-            <button
-              type="button"
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-text-faint transition-colors hover:bg-canvas hover:text-text"
-              aria-label={`More options for ${ws.name.trim()}`}
-            >
-              <MoreVertical className="h-4 w-4" />
-            </button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content align="end" sideOffset={6} className="dropdown-content w-48 rounded-lg border border-line bg-paper p-1.5 shadow-lg">
-              {canManage ? (
-                <DropdownMenu.Item
-                  onSelect={onDelete}
-                  className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm text-red outline-none hover:bg-red-wash data-[highlighted]:bg-red-wash"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Delete workspace
-                </DropdownMenu.Item>
-              ) : (
-                <p className="px-2.5 py-2 text-xs text-text-faint">Only the workspace owner can delete it.</p>
-              )}
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
-      </div>
-
-      <div className="mx-5 flex items-center justify-between rounded-xl bg-canvas px-3.5 py-2.5">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold" style={{ color: status.color }}>
-          <span className="relative flex h-2 w-2">
-            {status.label === "Live" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-50" style={{ backgroundColor: status.color }} />}
-            <span className="relative h-2 w-2 rounded-full" style={{ backgroundColor: status.color }} />
-          </span>
-          {status.label}
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-          <Clock3 className="h-3.5 w-3.5" />
-          {ws.lastCheckAt ? `Checked ${formatRelative(ws.lastCheckAt, now).toLowerCase()}` : "No checks yet"}
-        </span>
-      </div>
-
-      <div className="grid gap-5 px-5 pt-5 pb-5 sm:grid-cols-[1fr_auto]">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.12em] text-text-faint uppercase">AI assistants</p>
-          <div className="mt-2 flex items-center gap-1.5">
-            {MARKETED_ENGINES.map((id) => {
-              const on = engines.has(id);
-              return (
-                <span
-                  key={id}
-                  title={`${ENGINE_META[id].label}${on ? "" : " (off)"}`}
-                  className={`grid h-9 w-9 place-items-center rounded-full border transition-[opacity,box-shadow] ${on ? "border-transparent bg-paper" : "border-dashed border-line opacity-35"}`}
-                  style={on ? { boxShadow: `0 0 0 1.5px ${ENGINE_META[id].colorVar}, 0 6px 16px -8px ${ENGINE_META[id].colorVar}` } : undefined}
-                >
-                  <EngineLogo id={id} variant="brand" className="h-4 w-4 text-text" />
-                </span>
-              );
-            })}
-          </div>
-        </div>
-        <div className="flex gap-6 sm:text-right">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.12em] text-text-faint uppercase">Brands</p>
-            <p className="mt-1.5 text-[22px] leading-none font-bold tracking-tight text-text tabular-nums">{ws.projectCount}</p>
-          </div>
-          <div className="min-w-[88px]">
-            <p className="text-[11px] font-semibold tracking-[0.12em] text-text-faint uppercase">Prompts</p>
-            <p className="mt-1.5 text-[22px] leading-none font-bold tracking-tight text-text tabular-nums">
-              {ws.promptsLeft}
-              <span className="text-sm font-medium text-text-faint">/{ws.promptsMax}</span>
-            </p>
-            <span className="mt-2 block h-1 overflow-hidden rounded-full bg-canvas ring-1 ring-line ring-inset">
-              <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.round(fuel * 100)}%`, backgroundColor: fuelColor }} />
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12px] text-text-faint">
+            <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold" style={{ color: status.color }}>
+              <span className="relative flex h-1.5 w-1.5">
+                {statusKey === "live" && <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-50" style={{ backgroundColor: status.color }} />}
+                <span className="relative h-1.5 w-1.5 rounded-full" style={{ backgroundColor: status.color }} />
+              </span>
+              {status.label}
             </span>
-          </div>
+            <span aria-hidden>·</span>
+            <span className="truncate capitalize" title={`Created ${formatDate(ws.createdAt)}`}>
+              {ws.role}
+            </span>
+          </p>
         </div>
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-line bg-canvas/50 px-5 py-3">
-        {ws.projectCount === 0 ? (
-          <Link href={`/orgs/${ws.id}/projects/new`} className="inline-flex items-center gap-1.5 text-sm font-medium text-text-muted transition-colors hover:text-text">
-            <Plus className="h-3.5 w-3.5" />
-            Add your first brand
-          </Link>
-        ) : (
-          <span className="text-xs text-text-faint">{ws.engineCount} of 5 assistants on</span>
-        )}
-        <Link
-          href={`/orgs/${ws.id}`}
-          className="group/open inline-flex h-9 items-center gap-1.5 rounded-full bg-text px-4 text-sm font-semibold text-paper transition-transform active:scale-[0.98]"
-        >
-          Open
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/open:translate-x-0.5" />
-        </Link>
+      <div className="hidden items-center -space-x-1 lg:flex" aria-label={`${engines.size} of 5 assistants on`}>
+        {MARKETED_ENGINES.map((id) => {
+          const on = engines.has(id);
+          return (
+            <span
+              key={id}
+              title={`${ENGINE_META[id].label}${on ? "" : " (off)"}`}
+              className={`grid h-7 w-7 place-items-center rounded-full border-2 border-paper bg-canvas ${on ? "" : "opacity-35"}`}
+              style={on ? { boxShadow: `0 0 0 1.5px ${ENGINE_META[id].colorVar}` } : undefined}
+            >
+              <EngineLogo id={id} variant="brand" className="h-3.5 w-3.5 text-text" />
+            </span>
+          );
+        })}
       </div>
-    </article>
+
+      <div className="hidden lg:block">
+        <p className="text-[15px] font-bold text-text tabular-nums">{ws.projectCount}</p>
+        <p className="text-[11px] text-text-faint">{ws.projectCount === 1 ? "brand" : "brands"}</p>
+      </div>
+
+      <div className="hidden lg:block">
+        <p className="text-[13px] font-semibold text-text tabular-nums">
+          {ws.promptsLeft}
+          <span className="font-medium text-text-faint">/{ws.promptsMax}</span>
+          <span className="ml-1 text-[11px] font-normal text-text-faint">prompts</span>
+        </p>
+        <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-canvas ring-1 ring-line ring-inset">
+          <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${Math.round(fuel * 100)}%`, backgroundColor: fuelColor }} />
+        </span>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-between gap-2 lg:justify-end">
+        <span className="inline-flex items-center gap-1.5 text-[12px] text-text-faint lg:hidden">
+          <Clock3 className="h-3.5 w-3.5" />
+          {ws.lastCheckAt ? `Checked ${formatRelative(ws.lastCheckAt, now).toLowerCase()}` : "No checks yet"} · {ws.projectCount} {ws.projectCount === 1 ? "brand" : "brands"}
+        </span>
+        <div className="flex items-center gap-1">
+          {ws.projectCount === 0 ? (
+            <Link
+              href={`/orgs/${ws.id}/projects/new`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-signal-wash px-3 text-[12.5px] font-semibold text-signal-strong transition-colors hover:bg-signal hover:text-white"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add brand
+            </Link>
+          ) : (
+            <Link
+              href={`/orgs/${ws.id}`}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-text transition-colors hover:bg-paper hover:shadow-[0_0_0_1px_var(--color-line)]"
+            >
+              Open
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
+          <DropdownMenu.Root modal={false}>
+            <DropdownMenu.Trigger asChild>
+              <button
+                type="button"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-text-faint transition-colors hover:bg-paper hover:text-text"
+                aria-label={`More options for ${ws.name.trim()}`}
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content align="end" sideOffset={6} className="dropdown-content w-48 rounded-lg border border-line bg-paper p-1.5 shadow-lg">
+                {canManage ? (
+                  <DropdownMenu.Item
+                    onSelect={onDelete}
+                    className="flex cursor-pointer items-center gap-2 rounded-md px-2.5 py-2 text-sm text-red outline-none hover:bg-red-wash data-[highlighted]:bg-red-wash"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete workspace
+                  </DropdownMenu.Item>
+                ) : (
+                  <p className="px-2.5 py-2 text-xs text-text-faint">Only the workspace owner can delete it.</p>
+                )}
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
+        </div>
+      </div>
+    </li>
   );
 }
 
-function NewWorkspaceCard({ onCreate, disabled, index }: { onCreate: () => void; disabled: boolean; index: number }) {
+/** Small sidebar card with shortcuts that used to be scattered across the page. */
+function Shortcuts({ onHowItWorks }: { onHowItWorks: () => void }) {
+  const row = "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-canvas";
+  const icon = "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-canvas text-text-muted ring-1 ring-line ring-inset transition-colors group-hover:bg-paper group-hover:text-text";
   return (
-    <button
-      type="button"
-      onClick={onCreate}
-      disabled={disabled}
-      className="animate-rise-in group flex min-h-[260px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-line p-6 text-center transition-colors hover:border-text-faint hover:bg-paper/60 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:bg-transparent"
-      style={{ animationDelay: `${120 + index * 60}ms` }}
-    >
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-text text-paper shadow-[0_14px_30px_-14px_rgba(23,26,31,0.75)] transition-transform group-hover:rotate-90 group-disabled:rotate-0 group-disabled:opacity-40">
-        <Plus className="h-5 w-5" />
-      </span>
-      <div>
-        <p className="text-[15px] font-semibold text-text">{disabled ? "Workspace limit reached" : "Add another workspace"}</p>
-        <p className="mt-1 text-sm text-text-muted">{disabled ? "Upgrade from Billing for more Competitor Strength." : "For a competitor, client or market."}</p>
-      </div>
-    </button>
+    <div className="rounded-[22px] border border-line bg-paper/80 p-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur">
+      <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.16em] text-text-faint uppercase">Shortcuts</p>
+      <button type="button" onClick={onHowItWorks} className={row}>
+        <span className={icon}>
+          <Radar className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium text-text">How setup works</span>
+          <span className="block text-[11.5px] text-text-faint">Four steps, about three minutes</span>
+        </span>
+        <ArrowRight className="h-3.5 w-3.5 text-text-faint transition-transform group-hover:translate-x-0.5" />
+      </button>
+      <Link href="/account" className={row}>
+        <span className={icon}>
+          <UserRound className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium text-text">Account</span>
+          <span className="block text-[11.5px] text-text-faint">Profile, password, sessions</span>
+        </span>
+        <ArrowRight className="h-3.5 w-3.5 text-text-faint transition-transform group-hover:translate-x-0.5" />
+      </Link>
+      <Link href="/billing" className={row}>
+        <span className={icon}>
+          <CreditCard className="h-4 w-4" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium text-text">Plans & billing</span>
+          <span className="block text-[11.5px] text-text-faint">Invoices in INR with GST</span>
+        </span>
+        <ArrowRight className="h-3.5 w-3.5 text-text-faint transition-transform group-hover:translate-x-0.5" />
+      </Link>
+    </div>
   );
 }
 
@@ -729,10 +846,10 @@ function CreateWorkspaceSubmit({ disabled }: { disabled: boolean }) {
     <button
       type="submit"
       disabled={disabled || pending}
-      className={`group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,color,box-shadow] disabled:cursor-not-allowed ${
+      className={`group inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[background-color,color,box-shadow,transform] disabled:cursor-not-allowed ${
         disabled && !pending
-          ? "border border-line bg-canvas text-text-faint"
-          : "bg-signal text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.12)] hover:bg-signal-strong"
+          ? "bg-text/[0.06] text-text-faint"
+          : "bg-signal text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_8px_20px_-10px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 hover:bg-signal-strong"
       }`}
     >
       {pending ? (
@@ -920,116 +1037,131 @@ export function CreateWorkspaceDetails({
   /** Extra hidden inputs for the action (e.g. which dashboard to return to). */
   hiddenFields?: React.ReactNode;
 }) {
+  const trimmed = name.trim();
   return (
-      <div className="animate-in duration-300 fade-in slide-in-from-right-2">
-        <div className="relative px-4 sm:px-6 pt-6 pb-5">
-          <ModalGlow />
-          <CloseButton onClick={onClose} />
-          <div className="relative flex items-start gap-4 pr-10">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-paper shadow-[0_4px_12px_-4px_rgba(20,22,28,0.15)]">
-              <Building2 className="h-5 w-5 text-signal-strong" />
-            </div>
-            <div className="min-w-0">
-              <ModalTitle>
-                <h2 className="text-lg font-semibold tracking-tight text-text">Create your workspace</h2>
-              </ModalTitle>
-              <ModalDescription>
-                <p className="mt-1 text-sm leading-relaxed text-text-muted">
-                  A workspace holds the brands you track for one agency or client, with its own billing
-                  and members.
-                </p>
-              </ModalDescription>
-            </div>
-          </div>
+    <div className="animate-in duration-300 fade-in slide-in-from-right-2">
+      <div className="relative overflow-hidden px-5 pt-7 pb-6 sm:px-7">
+        <ModalGlow />
+        <span aria-hidden className="pointer-events-none absolute inset-0 bg-line-grid opacity-[0.06] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+        <CloseButton onClick={onClose} />
+        <div className="relative pr-10">
+          <p className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-text-faint uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+            New workspace
+          </p>
+          <ModalTitle>
+            <h2 className="font-display mt-3 text-[26px] leading-[1.1] font-bold tracking-[-0.035em] text-text sm:text-[28px]">
+              Create your workspace
+            </h2>
+          </ModalTitle>
+          <ModalDescription>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-text-muted">
+              One home for an agency or client: its brands, billing and team.
+            </p>
+          </ModalDescription>
         </div>
+      </div>
 
-        <form action={action}>
-          {hiddenFields}
-          <div className="space-y-5 px-4 sm:px-6 pb-6">
-            <div>
-              <label htmlFor="workspace-name" className="text-sm font-medium text-text">
+      <form action={action}>
+        {hiddenFields}
+        <div className="space-y-6 px-5 pb-7 sm:px-7">
+          <div>
+            <div className="flex items-baseline justify-between">
+              <label htmlFor="workspace-name" className="text-[13px] font-semibold text-text">
                 Workspace name
               </label>
-              <div className="mt-2 flex items-center gap-3">
-                {name.trim() ? (
-                  <EntityAvatar name={name} size="lg" />
+              <span className="font-mono text-[11px] text-text-faint tabular-nums">{name.length}/60</span>
+            </div>
+            <div className="group/field relative mt-2">
+              <span className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2">
+                {trimmed ? (
+                  <EntityAvatar name={trimmed} size="sm" className="animate-in duration-200 zoom-in-90 fade-in" />
                 ) : (
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-dashed border-line bg-canvas text-text-faint">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-canvas text-text-faint">
                     <Building2 className="h-4 w-4" />
                   </span>
                 )}
-                <input
-                  id="workspace-name"
-                  type="text"
-                  name="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Acme Marketing"
-                  required
-                  autoFocus
-                  autoComplete="off"
-                  maxLength={60}
-                  className="h-11 w-full rounded-lg border border-line bg-paper px-3.5 text-sm text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] placeholder:text-text-faint hover:border-text-faint/60 focus:border-signal focus:shadow-[0_0_0_3px_var(--color-signal-wash)] focus:outline-none"
-                />
-              </div>
-              <p className="mt-2 text-xs text-text-muted">
-                Usually your agency or team name. You can change it later.
-              </p>
+              </span>
+              <input
+                id="workspace-name"
+                type="text"
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Acme Marketing"
+                required
+                autoFocus
+                autoComplete="off"
+                maxLength={60}
+                className="h-12 w-full rounded-xl border border-line bg-paper pr-4 pl-12 text-[15px] font-medium text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] placeholder:font-normal placeholder:text-text-faint hover:border-text-faint/50 focus:border-text/30 focus:shadow-[0_0_0_4px_var(--color-signal-wash)] focus:outline-none"
+              />
             </div>
+            <p className="mt-2 text-xs text-text-faint">Usually your agency or team name. You can rename it anytime.</p>
+          </div>
 
-            <div>
-              <p className="text-sm font-medium text-text">Plan</p>
-              <div className="mt-2 rounded-xl border border-signal/40 bg-signal-wash/40 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="flex items-center gap-2 text-sm font-semibold text-text">
-                      Free trial
-                      <span className="rounded-full bg-signal px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white uppercase">
-                        Selected
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-text-muted">No card required</p>
-                  </div>
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-signal text-white">
-                    <Check className="h-3 w-3" strokeWidth={3} />
-                  </span>
+          <div>
+            <p className="text-[13px] font-semibold text-text">Your plan</p>
+            <div className="relative mt-2 overflow-hidden rounded-2xl bg-ink p-5 text-white shadow-[0_18px_40px_-22px_rgba(23,26,31,0.6)]">
+              <span aria-hidden className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full bg-signal/35 blur-[60px]" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+              <div className="relative flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[10px] font-semibold tracking-[0.16em] text-white/55 uppercase">Free trial</p>
+                  <p className="font-display mt-1.5 text-[28px] leading-none font-bold tracking-[-0.04em]">
+                    &#8377;0
+                    <span className="ml-1.5 text-sm font-medium tracking-normal text-white/60">for {TRIAL_DEF.days} days</span>
+                  </p>
                 </div>
-                <ul className="mt-3 space-y-1.5">
-                  {TRIAL_PERKS.map((perk) => (
-                    <li key={perk} className="flex items-center gap-2 text-xs text-text-muted">
-                      <Check className="h-3.5 w-3.5 shrink-0 text-signal-strong" />
-                      {perk}
-                    </li>
-                  ))}
-                </ul>
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/85 ring-1 ring-white/10 ring-inset">
+                  <Check className="h-3 w-3 text-signal" strokeWidth={3} />
+                  No card required
+                </span>
               </div>
+              <dl className="relative mt-5 grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 pt-4">
+                {[
+                  { label: "Credits", value: formatCredits(TRIAL_DEF.credits) },
+                  { label: "Prompts", value: String(TRIAL_DEF.prompts) },
+                  { label: "Engine", value: TRIAL_DEF.engineName },
+                ].map((s, i) => (
+                  <div key={s.label} className={i === 0 ? "pr-3" : "px-3"}>
+                    <dt className="text-[10px] font-medium tracking-[0.12em] text-white/50 uppercase">{s.label}</dt>
+                    <dd className="mt-1 truncate text-sm font-semibold">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
+            <p className="mt-2 text-xs text-text-faint">Upgrade anytime from Billing. Nothing changes until you do.</p>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 border-t border-line bg-canvas/60 px-4 sm:px-6 py-4">
-            {onBack && (
-              <button
-                type="button"
-                onClick={onBack}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-text-muted transition-colors hover:bg-paper hover:text-text"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back
-              </button>
-            )}
-            <div className="ml-auto flex items-center gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-10 rounded-lg px-4 text-sm font-medium text-text-muted transition-colors hover:bg-paper hover:text-text"
-              >
-                Cancel
-              </button>
-              <CreateWorkspaceSubmit disabled={!name.trim()} />
-            </div>
+        <div className="flex items-center gap-2 border-t border-line bg-canvas/60 px-5 py-4 sm:px-7">
+          {onBack ? (
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-sm font-medium text-text-muted transition-colors hover:bg-paper hover:text-text"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </button>
+          ) : (
+            <p className="hidden text-[11px] text-text-faint sm:block">
+              Press <kbd className="rounded border border-line bg-paper px-1.5 py-0.5 font-mono text-[10px] text-text-muted">Enter</kbd> to create
+            </p>
+          )}
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-10 rounded-lg px-4 text-sm font-medium text-text-muted transition-colors hover:bg-paper hover:text-text"
+            >
+              Cancel
+            </button>
+            <CreateWorkspaceSubmit disabled={!trimmed} />
           </div>
-        </form>
-      </div>
+        </div>
+      </form>
+    </div>
   );
 }
 
@@ -1081,6 +1213,8 @@ export function WorkspacePicker({
     .sort((a, b) => a.name.localeCompare(b.name));
 
   const newWorkspaceDisabled = atFreePlanLimit;
+  const tracked = new Set<EngineId>();
+  for (const ws of workspaces) for (const id of ws.engineIds) if (isEngineId(id)) tracked.add(id);
 
   function openCreate() {
     if (newWorkspaceDisabled) return;
@@ -1122,89 +1256,94 @@ export function WorkspacePicker({
         )}
 
         {workspaces.length > 0 && (
-          <WorkspacesHero
-            workspaces={workspaces}
-            userEmail={userEmail}
-            userName={userName}
-            now={now}
-            onCreate={openCreate}
-            createDisabled={newWorkspaceDisabled}
-            account={account}
-          />
-        )}
+          <>
+            <GreetingBar name={shortFirstName(userName ?? userEmail)} now={now} tracked={tracked} />
 
-        {workspaces.length > 0 && (
-          <section className="mt-10">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="mr-2 text-xl font-bold tracking-[-0.03em] text-text">Your workspaces</h2>
-                {filters.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    onClick={() => setFilter(item.key)}
-                    aria-pressed={filter === item.key}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-medium transition-colors ${
-                      filter === item.key
-                        ? "border-text bg-text text-paper"
-                        : "border-line bg-paper text-text-muted hover:border-text-faint hover:text-text"
-                    }`}
-                  >
-                    {item.label}
-                    <span className="tabular-nums opacity-60">{item.count}</span>
-                  </button>
-                ))}
+            <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="min-w-0 space-y-6">
+                <NextUpCard workspaces={workspaces} now={now} />
+
+                <section aria-labelledby="workspaces-title" className="animate-rise-in overflow-hidden rounded-[24px] border border-line bg-paper shadow-[0_30px_60px_-48px_rgba(23,26,31,0.45)]" style={{ animationDelay: "120ms" }}>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 id="workspaces-title" className="mr-1 text-[16px] font-bold tracking-[-0.02em] text-text">
+                        Workspaces
+                      </h2>
+                      <div className="inline-flex rounded-full bg-canvas p-0.5">
+                        {filters.map((item) => (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => setFilter(item.key)}
+                            aria-pressed={filter === item.key}
+                            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium transition-colors ${
+                              filter === item.key ? "bg-paper text-text shadow-[0_1px_3px_rgba(23,26,31,0.12)] ring-1 ring-line" : "text-text-muted hover:text-text"
+                            }`}
+                          >
+                            {item.label}
+                            <span className="tabular-nums opacity-60">{item.count}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+                      {workspaces.length > 3 && (
+                        <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+                          <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-text-faint" />
+                          <input
+                            type="text"
+                            placeholder="Search"
+                            aria-label="Search workspaces"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            className="h-8 w-full rounded-lg border border-line bg-paper pr-3 pl-8 text-[13px] text-text placeholder:text-text-faint focus:border-text-faint focus:outline-none"
+                          />
+                        </div>
+                      )}
+                      {newWorkspaceDisabled ? (
+                        <Link href="/billing#plans" title="Your plan's workspaces are all in use" className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-dashed border-line px-3 text-[12.5px] font-medium text-text-muted transition-colors hover:border-text-faint hover:text-text">
+                          <Plus className="h-3.5 w-3.5" />
+                          Upgrade for more
+                        </Link>
+                      ) : (
+                        <button type="button" onClick={openCreate} className="group inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-text px-3 text-[12.5px] font-semibold text-paper transition-opacity hover:opacity-90">
+                          <Plus className="h-3.5 w-3.5 transition-transform group-hover:rotate-90" />
+                          New workspace
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {filtered.length > 0 ? (
+                    <ul className="divide-y divide-line">
+                      {filtered.map((ws, i) => (
+                        <WorkspaceRow key={ws.id} ws={ws} now={now} index={i} onDelete={() => setDeleteTarget(ws)} accountPlan={account?.plan ?? null} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="px-6 py-10 text-center">
+                      <p className="text-sm font-medium text-text">
+                        {query.trim() ? <>No workspaces match &quot;{query}&quot;.</> : filter === "attention" ? "All clear. Nothing needs attention." : "No live workspaces right now."}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => { setQuery(""); setFilter("all"); }}
+                        className="mt-2 text-sm font-medium text-text-muted underline decoration-line underline-offset-4 hover:text-text"
+                      >
+                        Show all workspaces
+                      </button>
+                    </div>
+                  )}
+                </section>
               </div>
-              {workspaces.length > 3 && (
-                <div className="relative w-full sm:w-72">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-faint" />
-                  <input
-                    type="text"
-                    placeholder="Search workspaces"
-                    aria-label="Search workspaces"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    className="h-10 w-full rounded-full border border-line bg-paper pr-4 pl-10 text-sm text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] placeholder:text-text-faint focus:border-text-faint focus:outline-none"
-                  />
-                </div>
-              )}
+
+              <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+                {account && <PlanPanel account={account} now={now} />}
+                <BuyerQuestionStream className="bg-paper/80" />
+                <Shortcuts onHowItWorks={openHowItWorks} />
+              </aside>
             </div>
-
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {filtered.map((ws, i) => (
-                <WorkspaceCard key={ws.id} ws={ws} now={now} index={i} onDelete={() => setDeleteTarget(ws)} accountPlan={account?.plan ?? null} />
-              ))}
-              {filter === "all" && !query.trim() && (
-                <NewWorkspaceCard onCreate={openCreate} disabled={newWorkspaceDisabled} index={filtered.length} />
-              )}
-            </div>
-
-            {filtered.length === 0 && (filter !== "all" || query.trim()) && (
-              <div className="mt-2 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
-                <p className="text-sm font-medium text-text">
-                  {query.trim() ? <>No workspaces match &quot;{query}&quot;.</> : filter === "attention" ? "All clear. Nothing needs attention." : "No live workspaces right now."}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => { setQuery(""); setFilter("all"); }}
-                  className="mt-2 text-sm font-medium text-text-muted underline decoration-line underline-offset-4 hover:text-text"
-                >
-                  Show all workspaces
-                </button>
-              </div>
-            )}
-
-            <p className="mt-10 text-sm text-text-muted">
-              New here?{" "}
-              <button
-                type="button"
-                onClick={openHowItWorks}
-                className="font-medium text-text underline decoration-line underline-offset-4 hover:decoration-text"
-              >
-                See how setup works
-              </button>
-            </p>
-          </section>
+          </>
         )}
       </main>
 

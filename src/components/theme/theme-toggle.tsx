@@ -60,3 +60,42 @@ export function ThemeToggle({ variant = "light" }: { variant?: "light" | "dark" 
     </DropdownMenu.Root>
   );
 }
+
+/**
+ * Inline Light / Dark / System switch with a sliding thumb. Used in the light header, where it sits
+ * in one capsule with the account button.
+ */
+export function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  // Same next-themes hydration guard as ThemeToggle.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+  const active = mounted ? Math.max(0, OPTIONS.findIndex((o) => o.value === theme)) : -1;
+
+  return (
+    <div role="radiogroup" aria-label="Theme" className="relative grid grid-cols-3 rounded-full bg-canvas p-0.5">
+      <span
+        aria-hidden
+        className={`absolute top-0.5 bottom-0.5 left-0.5 w-7 rounded-full bg-paper shadow-[0_1px_3px_rgba(23,26,31,0.18)] ring-1 ring-line transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none ${active < 0 ? "opacity-0" : "opacity-100"}`}
+        style={{ transform: `translateX(${Math.max(active, 0) * 100}%)` }}
+      />
+      {OPTIONS.map((opt, i) => (
+        <button
+          key={opt.value}
+          type="button"
+          role="radio"
+          aria-checked={i === active}
+          aria-label={`${opt.label} theme`}
+          title={opt.label}
+          onClick={() => setTheme(opt.value)}
+          className={`relative grid h-7 w-7 place-items-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-text/20 ${i === active ? "text-text" : "text-text-faint hover:text-text-muted"}`}
+        >
+          <opt.icon className="h-3.5 w-3.5" />
+        </button>
+      ))}
+    </div>
+  );
+}
