@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient } from "@/server/supabase/server";
 import { createServiceClient } from "@/server/supabase/service";
@@ -7,12 +7,16 @@ import { SITE_URL } from "@/config/site";
 import { seal } from "@/server/security/secret-box";
 import { exchangeCode, gscConfigured, listSites, pickSite, syncGscConnection } from "@/server/gsc/oauth";
 import { GSC_STATE_COOKIE, readGscState } from "@/server/gsc/state";
+import { syncKeywordHistory } from "@/server/gsc/keywords";
 
 /**
  * Google sends the customer back here. The signed state cookie must match the nonce, belong to the
  * signed-in user and still be valid; access to the brand is checked again. The refresh token is stored
- * encrypted, the property matching the brand's domain is chosen, and the first sync runs.
+ * encrypted, the property matching the brand's domain is chosen, and the first sync runs. The 16-month
+ * keyword history loads after the redirect, because it takes up to a minute.
  */
+export const maxDuration = 300;
+
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const store = await cookies();
@@ -50,12 +54,16 @@ export async function GET(request: NextRequest) {
         connected_by: state.userId,
         connected_at: new Date().toISOString(),
         last_error: null,
+        // The account or property may differ from last time, so keyword history is loaded again.
+        keywords_backfilled_at: null,
+        keywords_backfill_started_at: null,
       },
       { onConflict: "project_id" },
     );
     if (error) throw new Error(error.message);
     if (!siteUrl) return back(sites.length ? "choose_site" : "no_sites");
     const sync = await syncGscConnection(db, state.projectId);
+    after(() => syncKeywordHistory(createServiceClient(), state.projectId));
     return back(sync.ok ? "connected" : "sync_failed");
   } catch (err) {
     console.error("GSC callback failed:", err instanceof Error ? err.message : err);

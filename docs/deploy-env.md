@@ -166,6 +166,19 @@ select gsc_queries_cleanup();
 
 Customers can delete their uploaded queries at any time from the same page.
 
+## Search Console keyword history (migration 0095)
+
+The **Google keywords** page shows weekly clicks, impressions, CTR and average position per keyword for brands that connected Search Console over Google OAuth (the CSV upload is a single snapshot and has no history).
+
+- Migration: `0095_gsc_keyword_weeks.sql` (tables `gsc_keyword_weeks` and `gsc_tracked_keywords`, two columns on `gsc_connections`, RPCs `gsc_keyword_summary` and `gsc_keyword_trend`). Members read their own brands; writes are service-role only.
+- Sync (`src/server/gsc/keywords.ts`): on connect, a 16-month backfill (69 weeks, top 1,000 keywords per week plus pinned ones) runs after the redirect via `after()`, so the callback route has `maxDuration = 300`. The daily cron then adds the newest finished week and re-fetches the two before it, at most 25 brands per run. No extra Google scope is needed.
+- Pinned keywords: 50 (trial, starter), 200 (pro), 500 (advanced), 1,000 (agency) per brand, set in `KEYWORD_PIN_LIMITS` (`src/lib/gsc/keywords.ts`).
+- Retention: 16 months, Google's own limit. Schedule with the other cleanups:
+
+```sql
+select gsc_keyword_weeks_cleanup();
+```
+
 ## AI crawler analytics (log upload, migrations 0061 and 0064)
 
 Paid plans can upload a web server or CDN access log on the project's **AI crawlers** page. The app reads the file once as a stream and keeps only counts per day, crawler, page path and response class (2xx to 5xx). It never stores IP addresses, referrers, query strings or the file itself, and crawlers are matched by user-agent name only (every hit is "unverified"). No third-party API is involved.
