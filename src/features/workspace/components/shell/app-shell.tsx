@@ -176,8 +176,8 @@ export function AppShellFrame({
 
   return (
     <SidebarProvider className="workspace-ui app-atmosphere" style={{ "--sidebar-width": "17.5rem", "--sidebar-width-icon": "3.5rem" } as React.CSSProperties}>
-      {/* The sidebar is an Ink panel in both themes: `dark` scopes the dark tokens to it. */}
-      <Sidebar variant="floating" collapsible="icon" className="dark">
+      {/* A light, quiet panel that follows the page theme. */}
+      <Sidebar variant="floating" collapsible="icon">
         <SidebarHeader className="workspace-sidebar-header gap-4 px-4 pt-5 pb-3 group-data-[collapsible=icon]:px-2">
           <Link
             href="/dashboard"
@@ -186,10 +186,10 @@ export function AppShellFrame({
           >
             <AppIcon className="size-8 rounded-[9px]" />
             <span className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <Wordmark className="block truncate text-[21px] text-white" />
-              <span className="mt-1 flex items-center gap-2 text-[9.5px] font-semibold tracking-[0.16em] text-white/45 uppercase">
+              <Wordmark className="block truncate text-[20px] text-text" />
+              <span className="mt-1 flex items-center gap-2 text-[9.5px] font-semibold tracking-[0.16em] text-text-faint uppercase">
                 AI visibility
-                {workspace && <span className="rounded-full bg-signal/15 px-1.5 py-px text-[8.5px] tracking-[0.12em] text-signal-strong">{workspace.plan}</span>}
+                {workspace && <span className="rounded-full bg-canvas px-1.5 py-px text-[8.5px] tracking-[0.12em] text-text-muted ring-1 ring-line ring-inset">{workspace.plan}</span>}
               </span>
             </span>
           </Link>
@@ -201,14 +201,14 @@ export function AppShellFrame({
           <AppSidebarNav orgId={workspace?.id ?? null} projectBase={projectBase} plan={workspace?.plan ?? null} currentPath={currentPath} revenue={revenueEnabled(workspace?.id)} />
         </SidebarContent>
 
-        <SidebarFooter className="relative mx-3 gap-2 border-t border-white/[0.07] px-0 pt-3 pb-3 group-data-[collapsible=icon]:mx-2">
+        <SidebarFooter className="relative mx-3 gap-2 border-t border-line px-0 pt-3 pb-3 group-data-[collapsible=icon]:mx-2">
           {credits}
           {workspace && trialDaysLeft !== null && (
             <Link
               href={`/orgs/${workspace.id}/billing`}
-              className="group/trial flex h-9 items-center gap-2 rounded-xl border border-signal/25 bg-signal/10 pr-1.5 pl-3 text-text transition-colors hover:border-signal/50 group-data-[collapsible=icon]:hidden"
+              className="group/trial flex h-9 items-center gap-2 rounded-xl border border-line bg-canvas/60 pr-1.5 pl-3 text-text transition-colors hover:bg-canvas group-data-[collapsible=icon]:hidden"
             >
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-signal" />
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-signal-strong" />
               <span className="min-w-0 flex-1 truncate text-[12px]">
                 <span className="font-semibold">Trial</span>
                 <span className={trialDaysLeft <= 3 ? "text-amber" : "text-text-muted"}>
@@ -216,7 +216,7 @@ export function AppShellFrame({
                   · {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left
                 </span>
               </span>
-              <span className="rounded-full bg-signal px-2 py-0.5 text-[10px] font-semibold text-white">Upgrade</span>
+              <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] font-semibold text-signal-strong ring-1 ring-line">Upgrade</span>
             </Link>
           )}
 
@@ -225,7 +225,7 @@ export function AppShellFrame({
               <button
                 type="button"
                 aria-label="Open account menu"
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] p-2 text-left transition-colors outline-none hover:border-white/15 hover:bg-white/[0.06] focus-visible:ring-2 focus-visible:ring-signal/50 data-[state=open]:bg-white/[0.06] group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-canvas/50 p-2 text-left transition-colors outline-none hover:bg-canvas focus-visible:ring-2 focus-visible:ring-signal/40 data-[state=open]:bg-canvas group-data-[collapsible=icon]:border-0 group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:p-0"
               >
                 <EntityAvatar name={userEmail} text={initials} size="sm" shape="circle" />
                 <span className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">

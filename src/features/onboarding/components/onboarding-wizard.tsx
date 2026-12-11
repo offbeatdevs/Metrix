@@ -718,39 +718,32 @@ function DomainStep({
 }) {
   const host = normalizeDomainInput(value);
   const looksValid = looksLikeDomain(host);
-  const status = busy ? `Reading ${host}…` : looksValid ? "Ready to read" : "Waiting for a domain";
-  const statusColor = busy ? "var(--color-engine-gemini)" : looksValid ? "var(--color-chart-positive)" : "var(--color-text-faint)";
 
   return (
-    <div>
-      <span className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-[11px] font-semibold tracking-[0.14em] text-text-muted uppercase shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <span className="h-1.5 w-1.5 rounded-full bg-chart-positive" />
-        Step 1 · Brand
-      </span>
-      <div className="mt-4">
+    <div className="text-center">
+      <p className="inline-flex items-center gap-2 text-[12px] font-medium text-text-faint">
+        <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+        Step 1 of 4
+      </p>
+      <div className="mx-auto mt-4 max-w-xl [&_h1]:text-[32px] [&_h1]:tracking-[-0.035em] sm:[&_h1]:text-[40px] [&_p]:mx-auto">
         <StepHeader
-          title="What's your brand's website?"
-          description="We'll read your homepage to draft a brand profile and find likely competitors. You can edit all of it on the next step."
+          title="Let's start with your website."
+          description="We'll read your homepage, draft a brand profile and spot likely competitors. You can edit everything on the next step."
         />
       </div>
 
-      <div className="mt-9">
-        <label htmlFor="brand-domain" className="text-sm font-medium text-text">
+      <div className="mx-auto mt-10 max-w-xl text-left">
+        <label htmlFor="brand-domain" className="sr-only">
           Website
         </label>
         <div
-          className={`mt-2 flex h-14 items-center gap-3 rounded-2xl border bg-paper pr-2 pl-4 shadow-[0_10px_30px_-18px_rgba(23,26,31,0.35)] transition-[border-color,box-shadow] focus-within:shadow-[0_0_0_4px_var(--color-signal-wash),0_10px_30px_-18px_rgba(23,26,31,0.35)] ${
-            looksValid ? "border-chart-positive/50" : "border-line hover:border-text-faint/60 focus-within:border-text-faint"
+          className={`flex h-16 items-center gap-3 rounded-[20px] border bg-paper pr-3 pl-3 shadow-[0_20px_44px_-28px_rgba(23,26,31,0.35)] transition-[border-color,box-shadow] duration-300 focus-within:shadow-[0_0_0_5px_var(--color-signal-wash),0_20px_44px_-28px_rgba(23,26,31,0.35)] ${
+            looksValid ? "border-chart-positive/40" : "border-line hover:border-text-faint/50 focus-within:border-text/20"
           }`}
         >
-          <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-canvas">
-            {looksValid ? (
-              <Favicon key={host} domain={host} size={20} className="rounded" />
-            ) : (
-              <Globe className="h-4 w-4 text-text-faint" />
-            )}
+          <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-canvas transition-colors">
+            {looksValid ? <Favicon key={host} domain={host} size={22} className="animate-in rounded duration-300 zoom-in-75" /> : <Globe className="h-[18px] w-[18px] text-text-faint" />}
           </span>
-          <span className="hidden font-mono text-[13px] text-text-faint sm:inline">https://</span>
           <input
             id="brand-domain"
             type="text"
@@ -760,103 +753,87 @@ function DomainStep({
             value={value}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && value.trim() && !busy && onContinue()}
-            placeholder="acme.com"
-            className="min-w-0 flex-1 bg-transparent text-[16px] text-text placeholder:text-text-faint focus:outline-none"
+            placeholder="yourbrand.com"
+            className="min-w-0 flex-1 bg-transparent text-[17px] font-medium tracking-[-0.01em] text-text placeholder:font-normal placeholder:text-text-faint focus:outline-none"
           />
-          {looksValid && !busy && (
-            <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-chart-positive/12 px-2.5 py-1 text-[12px] font-medium text-chart-positive sm:inline-flex">
-              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-              Looks good
+          {busy ? (
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-signal-wash px-3 py-1.5 text-[12.5px] font-medium text-signal-strong">
+              <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
+              Reading…
             </span>
-          )}
-          <kbd className="hidden h-9 shrink-0 items-center rounded-xl border border-line bg-canvas px-2.5 font-mono text-[12px] text-text-muted sm:inline-flex">
-            Enter ↵
-          </kbd>
+          ) : looksValid ? (
+            <span className="inline-flex shrink-0 animate-in items-center gap-1.5 rounded-full bg-chart-positive/10 px-3 py-1.5 text-[12.5px] font-medium text-chart-positive duration-300 fade-in">
+              <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+              <span className="hidden sm:inline">Looks good · press Enter</span>
+              <span className="sm:hidden">Ready</span>
+            </span>
+          ) : null}
         </div>
 
-        {value.trim() ? (
-          <p className="mt-2.5 text-[13px] text-text-faint">Just the domain is fine, like acme.com. Part of a bigger site? Paste its page, like parent.com/your-brand.</p>
-        ) : (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-[13px] text-text-faint">Try:</span>
-            {DOMAIN_EXAMPLES.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => onChange(example)}
-                className="rounded-full border border-line bg-paper px-3 py-1 text-[13px] text-text-muted transition-colors hover:border-text-faint hover:text-text"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="mt-3.5 flex min-h-8 flex-wrap items-center justify-center gap-2">
+          {value.trim() ? (
+            <p className="text-center text-[13px] text-text-faint">Just the domain is fine. Part of a bigger site? Paste its page, like parent.com/your-brand.</p>
+          ) : (
+            <>
+              <span className="text-[13px] text-text-faint">Try</span>
+              {DOMAIN_EXAMPLES.map((example) => (
+                <button
+                  key={example}
+                  type="button"
+                  onClick={() => onChange(example)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-paper/70 py-1 pr-3 pl-1.5 text-[13px] text-text-muted ring-1 ring-line transition-[color,box-shadow] hover:text-text hover:ring-text-faint/60"
+                >
+                  <Favicon domain={example} size={14} className="rounded-sm" />
+                  {example}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
       </div>
 
-      {/* What happens next */}
-      <div className="mt-10 overflow-hidden surface-panel shadow-[0_30px_60px_-40px_rgba(23,26,31,0.4)]">
-        <div className="flex items-center gap-2 border-b border-line bg-canvas/70 px-4 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="h-2.5 w-2.5 rounded-full bg-line" />
-          <span className="mx-auto flex max-w-[60%] items-center gap-1.5 truncate rounded-md bg-paper px-3 py-0.5 text-[12px] text-text-muted">
-            {looksValid && <Favicon key={`bar-${host}`} domain={host} size={12} className="rounded-sm" />}
-            {looksValid ? host : "yourbrand.com"}
-          </span>
-        </div>
-
-        <div className="p-5">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-text-faint uppercase">What we&apos;ll pull out</p>
-            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium" style={{ color: statusColor }}>
-              {busy ? (
-                <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: statusColor }} />
-              )}
-              {status}
-            </span>
-          </div>
-
-          <ul className="mt-4 grid gap-2.5 sm:grid-cols-3">
-            {DOMAIN_OUTPUTS.map((item, i) => {
-              const Icon = item.icon;
-              const lit = looksValid || busy;
-              return (
-                <li
-                  key={item.title}
-                  className={`relative overflow-hidden rounded-xl border p-3.5 transition-[border-color,background-color,opacity] duration-500 ${lit ? "border-line bg-paper opacity-100" : "border-dashed border-line bg-canvas/50 opacity-70"}`}
+      {/* What the read produces: three soft steps that wake up as a domain appears. */}
+      <div className="mx-auto mt-14 max-w-2xl">
+        <p className="text-[12px] font-medium text-text-faint">{busy ? `Reading ${host}…` : looksValid ? `Here's what we'll find on ${host}` : "Here's what we'll find"}</p>
+        <ol className="relative mt-6 grid grid-cols-3 gap-2 sm:gap-4">
+          <span aria-hidden className="absolute top-6 right-[16%] left-[16%] border-t border-dashed border-line" />
+          {DOMAIN_OUTPUTS.map((item, i) => {
+            const Icon = item.icon;
+            const lit = looksValid || busy;
+            return (
+              <li key={item.title} className="relative flex flex-col items-center px-1 sm:px-2">
+                <span
+                  className={`relative grid h-12 w-12 place-items-center rounded-2xl bg-paper ring-1 transition-[box-shadow,transform,color] duration-500 ${lit ? "-translate-y-0.5 ring-transparent" : "text-text-faint ring-line"}`}
+                  style={
+                    lit
+                      ? {
+                          color: item.accent,
+                          transitionDelay: `${i * 120}ms`,
+                          boxShadow: `0 0 0 1px color-mix(in srgb, ${item.accent} 30%, transparent), 0 12px 26px -14px ${item.accent}`,
+                          backgroundColor: `color-mix(in srgb, ${item.accent} 8%, var(--color-paper))`,
+                        }
+                      : { transitionDelay: `${i * 120}ms` }
+                  }
                 >
-                  {busy && (
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-query-progress"
-                      style={{ backgroundColor: item.accent, animationDelay: `${i * 0.4}s` }}
-                    />
-                  )}
-                  <span
-                    className="grid h-8 w-8 place-items-center rounded-lg transition-colors duration-500"
-                    style={lit ? { color: item.accent, backgroundColor: `color-mix(in srgb, ${item.accent} 14%, transparent)` } : undefined}
-                  >
-                    <Icon className={`h-4 w-4 ${lit ? "" : "text-text-faint"}`} />
-                  </span>
-                  <p className="mt-3 text-sm font-semibold text-text">{item.title}</p>
-                  <p className="mt-0.5 text-[12.5px] leading-snug text-text-muted">{item.body}</p>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
-            <span className="flex items-center -space-x-1.5">
-              {MARKETED_ENGINES.map((id) => (
-                <span key={id} title={ENGINE_META[id].label} className="grid h-7 w-7 place-items-center rounded-full border border-line bg-paper">
-                  <EngineLogo id={id} variant="brand" className="h-3.5 w-3.5 text-text" />
+                  {busy && <span aria-hidden className="absolute inset-0 animate-ping rounded-2xl opacity-20 [animation-duration:2s]" style={{ backgroundColor: item.accent, animationDelay: `${i * 0.4}s` }} />}
+                  <Icon className="h-5 w-5" />
                 </span>
-              ))}
-            </span>
-            <p className="text-[13px] text-text-muted">Then you choose when to ask AI assistants what they say about you.</p>
-          </div>
+                <p className={`mt-3 text-[12.5px] font-semibold transition-colors duration-500 sm:text-[14px] ${lit ? "text-text" : "text-text-muted"}`}>{item.title}</p>
+                <p className="mt-0.5 hidden max-w-[22ch] text-[12.5px] leading-snug text-text-faint sm:block">{item.body}</p>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="mx-auto mt-10 inline-flex items-center gap-2.5 rounded-2xl bg-paper/60 py-1.5 pr-4 pl-1.5 text-left ring-1 ring-line sm:rounded-full">
+          <span className="flex shrink-0 items-center -space-x-1.5">
+            {MARKETED_ENGINES.map((id) => (
+              <span key={id} title={ENGINE_META[id].label} className="grid h-6 w-6 place-items-center rounded-full border border-line bg-paper">
+                <EngineLogo id={id} variant="brand" className="h-3 w-3 text-text" />
+              </span>
+            ))}
+          </span>
+          <p className="text-[12.5px] text-text-muted">Then you choose when to ask AI what it says about you.</p>
         </div>
       </div>
     </div>

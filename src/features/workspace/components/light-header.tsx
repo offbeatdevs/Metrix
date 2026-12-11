@@ -1,10 +1,10 @@
 import Link from "next/link";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { SignOutItem } from "@/features/workspace/components/shell/sign-out-item";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ThemeSwitch } from "@/components/theme/theme-toggle";
 import { EntityAvatar } from "@/components/ui/entity-avatar";
 import { AppIcon, Wordmark } from "@/components/brand/logo";
-import { CreditCard, UserRound } from "lucide-react";
+import { ChevronDown, CreditCard, UserRound } from "lucide-react";
 
 const MENU_ITEM = "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-text outline-none hover:bg-canvas data-[highlighted]:bg-canvas";
 
@@ -12,6 +12,12 @@ function deriveInitials(email: string) {
   const local = email.split("@")[0] ?? "";
   const parts = local.replace(/[._-]+/g, " ").trim().split(" ").filter(Boolean);
   return parts.slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "?";
+}
+
+/** "gaurav.sharma@x.com" -> "Gaurav". Long or odd local parts fall back to "Account". */
+function shortName(email: string) {
+  const first = (email.split("@")[0] ?? "").split(/[._\-+0-9]+/)[0] ?? "";
+  return first && first.length <= 12 ? first[0].toUpperCase() + first.slice(1) : "Account";
 }
 
 export function LightHeader({
@@ -35,18 +41,20 @@ export function LightHeader({
           {middle}
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <ThemeToggle variant="light" />
-          <span aria-hidden className="h-5 w-px bg-line" />
+        <div className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-paper/70 p-1 shadow-[0_1px_2px_rgba(23,26,31,0.05),inset_0_1px_0_rgba(255,255,255,0.6)] backdrop-blur-xl dark:shadow-[0_1px_2px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.05)]">
+          <ThemeSwitch />
+          <span aria-hidden className="mx-0.5 h-5 w-px bg-line" />
 
           <DropdownMenu.Root modal={false}>
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
                 aria-label="Account menu"
-                className="rounded-full p-0.5 transition-shadow hover:shadow-[0_0_0_3px_var(--color-signal-wash)]"
+                className="group flex items-center gap-2 rounded-full py-0.5 pr-2 pl-0.5 transition-colors outline-none hover:bg-canvas focus-visible:ring-2 focus-visible:ring-text/15 data-[state=open]:bg-canvas"
               >
-                <EntityAvatar name={userEmail} text={deriveInitials(userEmail)} size="sm" shape="circle" />
+                <EntityAvatar name={userEmail} text={deriveInitials(userEmail)} size="xs" shape="circle" className="h-7 w-7 text-[11px]" />
+                <span className="hidden max-w-[10ch] truncate text-[13px] font-medium text-text sm:inline">{shortName(userEmail)}</span>
+                <ChevronDown className="h-3.5 w-3.5 text-text-faint transition-transform duration-200 group-data-[state=open]:rotate-180" />
               </button>
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>

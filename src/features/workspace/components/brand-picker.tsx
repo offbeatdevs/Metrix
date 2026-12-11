@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -11,15 +11,15 @@ import {
   CreditCard,
   Globe2,
   LayoutGrid,
-  List,
   LoaderCircle,
   MessageSquare,
   MoreHorizontal,
   Pencil,
   Plus,
   Search,
-  Sparkles,
+  Settings,
   Trash2,
+  Users,
 } from "lucide-react";
 import { deleteProject } from "@/app/(workspace)/orgs/[orgId]/actions";
 import { ErrorBanner } from "@/components/ui/app-kit";
@@ -39,45 +39,6 @@ type Brand = {
   setupIncomplete: boolean;
 };
 
-const BRAND_GRADIENT = `linear-gradient(100deg, ${ENGINE_META.gemini.colorVar}, ${ENGINE_META.chatgpt.colorVar} 55%, ${ENGINE_META.grok.colorVar})`;
-const ACCENTS = MARKETED_ENGINES.map((id) => ENGINE_META[id].colorVar);
-
-function accentFor(name: string) {
-  let hash = 0;
-  for (const ch of name.trim().toLowerCase()) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  return ACCENTS[hash % ACCENTS.length];
-}
-
-// "US" -> 🇺🇸; anything that isn't a two-letter code gets no flag.
-function flagEmoji(code: string) {
-  return /^[A-Za-z]{2}$/.test(code)
-    ? String.fromCodePoint(...code.toUpperCase().split("").map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65))
-    : "";
-}
-
-function trackSpotlight(event: MouseEvent<HTMLElement>) {
-  const rect = event.currentTarget.getBoundingClientRect();
-  event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-  event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
-}
-
-function Meter({ value, color }: { value: number; color: string }) {
-  return (
-    <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-line/70">
-      <span className="block h-full rounded-full transition-[width] duration-700 ease-out" style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`, backgroundColor: color }} />
-    </span>
-  );
-}
-
-function UsageTile({ label, children, delay }: { label: string; children: React.ReactNode; delay: number }) {
-  return (
-    <div className="animate-rise-in surface-panel p-4" style={{ animationDelay: `${delay}ms` }}>
-      <p className="text-[11px] font-semibold tracking-[0.12em] text-text-faint uppercase">{label}</p>
-      {children}
-    </div>
-  );
-}
-
 // The brand's own site icon when it has a domain, falling back to the
 // letter avatar if there's no domain or the icon fails to load.
 function BrandMark({ brand, size = "lg" }: { brand: Brand; size?: "md" | "lg" }) {
@@ -96,41 +57,6 @@ function BrandMark({ brand, size = "lg" }: { brand: Brand; size?: "md" | "lg" })
         onError={() => setFailed(true)}
       />
     </span>
-  );
-}
-
-function StatusBadge({ incomplete }: { incomplete: boolean }) {
-  return incomplete ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-wash px-2 py-0.5 text-[11.5px] font-semibold text-amber">
-      <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-      Setup not finished
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-chart-positive/12 px-2 py-0.5 text-[11.5px] font-semibold text-chart-positive">
-      <span className="h-1.5 w-1.5 rounded-full bg-chart-positive" />
-      Tracking
-    </span>
-  );
-}
-
-function EngineRow({ enabled }: { enabled: Set<string> }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      {MARKETED_ENGINES.map((id) => {
-        const on = enabled.has(id);
-        const color = ENGINE_META[id].colorVar;
-        return (
-          <span
-            key={id}
-            title={`${ENGINE_META[id].label}${on ? "" : " (off)"}`}
-            className={`grid h-8 flex-1 place-items-center rounded-lg border ${on ? "border-transparent" : "border-dashed border-line opacity-40"}`}
-            style={on ? { backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)`, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${color} 35%, transparent)` } : undefined}
-          >
-            <EngineLogo id={id} variant="brand" className="h-3.5 w-3.5 text-text" />
-          </span>
-        );
-      })}
-    </div>
   );
 }
 
@@ -208,6 +134,296 @@ function BrandMenu({
   );
 }
 
+/** Dark sidebar card: everything the workspace's plan allows, in one place. */
+function CapacityCard({
+  planLabel,
+  usage,
+  promptsLeft,
+  billingHref,
+}: {
+  planLabel: string;
+  usage: { brandsUsed: number; brandsMax: number; promptsUsed: number; promptsMax: number; engineLimit: number };
+  promptsLeft: number;
+  billingHref: string;
+}) {
+  const bar = (value: number) => (
+    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
+      <span className="block h-full rounded-full bg-signal transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(2, Math.round(Math.min(1, Math.max(0, value)) * 100))}%` }} />
+    </span>
+  );
+  const engines = Math.min(usage.engineLimit, MARKETED_ENGINES.length);
+  return (
+    <div className="animate-rise-in relative isolate overflow-hidden rounded-[22px] bg-ink p-5 text-white shadow-[0_40px_70px_-40px_rgba(23,26,31,0.75)]">
+      <span aria-hidden className="animate-ambient-drift absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-signal/25 blur-[70px]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">Workspace capacity</span>
+        <span className="rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] font-medium text-white/85 ring-1 ring-white/10 ring-inset">{planLabel}</span>
+      </div>
+
+      <div className="mt-5 space-y-4">
+        <div>
+          <div className="flex items-baseline justify-between text-[12.5px]">
+            <span className="text-white/55">Brands</span>
+            <span className="font-mono tabular-nums">
+              {usage.brandsUsed}
+              <span className="text-white/40"> / {usage.brandsMax}</span>
+            </span>
+          </div>
+          {bar(usage.brandsMax ? usage.brandsUsed / usage.brandsMax : 0)}
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between text-[12.5px]">
+            <span className="text-white/55">Prompts left</span>
+            <span className="font-mono tabular-nums">
+              {promptsLeft}
+              <span className="text-white/40"> / {usage.promptsMax}</span>
+            </span>
+          </div>
+          {bar(usage.promptsMax ? promptsLeft / usage.promptsMax : 0)}
+        </div>
+        <div>
+          <div className="flex items-baseline justify-between text-[12.5px]">
+            <span className="text-white/55">AI assistants per brand</span>
+            <span className="font-mono tabular-nums">
+              {engines}
+              <span className="text-white/40"> / {MARKETED_ENGINES.length}</span>
+            </span>
+          </div>
+          <div className="mt-2.5 flex gap-1.5">
+            {MARKETED_ENGINES.map((id, i) => (
+              <span
+                key={id}
+                title={`${ENGINE_META[id].label}${i < engines ? "" : " (upgrade)"}`}
+                className={`grid h-8 flex-1 place-items-center rounded-lg ${i < engines ? "bg-white" : "bg-white/[0.05] ring-1 ring-white/10 ring-inset"}`}
+              >
+                <EngineLogo id={id} variant="brand" className={`h-3.5 w-3.5 ${i < engines ? "text-ink" : "text-white/30 opacity-40"}`} />
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <Link
+        href={billingHref}
+        className="group mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-white/[0.08] text-[13px] font-semibold text-white ring-1 ring-white/10 transition-colors ring-inset hover:bg-white/[0.12]"
+      >
+        <CreditCard className="h-3.5 w-3.5" />
+        Manage plan & billing
+        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </Link>
+    </div>
+  );
+}
+
+const PIPELINE = [
+  { title: "Read your website", body: "Draft the brand profile", icon: Globe2 },
+  { title: "Find competitors", body: "Who AI names next to you", icon: Users },
+  { title: "Ask 5 AI assistants", body: "Real buyer questions", icon: MessageSquare },
+] as const;
+
+/** What happens after "Add a brand", lighting up one step at a time. */
+function BrandPipeline() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => setActive((i) => (i + 1) % PIPELINE.length), 1800);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <ol className="relative space-y-2.5">
+      <span aria-hidden className="absolute top-5 bottom-5 left-[19px] w-px bg-white/10" />
+      {PIPELINE.map((step, i) => {
+        const on = i === active;
+        const Icon = step.icon;
+        return (
+          <li
+            key={step.title}
+            className={`relative flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors duration-500 ${on ? "bg-white/[0.07] ring-1 ring-white/10 ring-inset" : ""}`}
+          >
+            <span className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-500 ${on ? "bg-signal text-white" : "bg-ink text-white/45 ring-1 ring-white/15"}`}>
+              <Icon className="h-3 w-3" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={`block text-[13px] font-semibold transition-colors duration-500 ${on ? "text-white" : "text-white/55"}`}>{step.title}</span>
+              <span className="block text-[11.5px] text-white/40">{step.body}</span>
+            </span>
+            {i === 2 && (
+              <span className="hidden -space-x-1 sm:flex">
+                {MARKETED_ENGINES.map((id) => (
+                  <span key={id} className={`grid h-5 w-5 place-items-center rounded-full bg-white transition-opacity duration-500 ${on ? "opacity-100" : "opacity-40"}`}>
+                    <EngineLogo id={id} variant="brand" className="h-2.5 w-2.5 text-ink" />
+                  </span>
+                ))}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Empty workspace: one dark spotlight with the single next step and what it sets off. */
+function FirstBrandSpotlight({ orgName, newBrandHref }: { orgName: string; newBrandHref: string }) {
+  return (
+    <section className="animate-rise-in relative isolate overflow-hidden rounded-[28px] bg-ink text-white shadow-[0_50px_90px_-50px_rgba(23,26,31,0.8)]" style={{ animationDelay: "60ms" }}>
+      <span aria-hidden className="animate-ambient-drift absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-signal/25 blur-[110px]" />
+      <span aria-hidden className="animate-ambient-drift-reverse absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-engine-gemini/20 blur-[110px]" />
+      <span aria-hidden className="absolute inset-0 -z-10 bg-line-grid opacity-[0.06] [mask-image:radial-gradient(70%_80%_at_70%_40%,black,transparent)]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+      <div className="grid items-center gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_280px] lg:gap-10">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50 uppercase">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
+            </span>
+            Up next
+          </p>
+          <h2 className="font-display mt-4 max-w-[16ch] text-[30px] leading-[1.05] font-bold tracking-[-0.04em] text-balance sm:text-[40px]">
+            Add the first brand to <span className="text-signal">{orgName}</span>.
+          </h2>
+          <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-pretty text-white/60">
+            Paste a website. We draft the brand profile, find competitors and ask the AI assistants what they say about it. About three minutes.
+          </p>
+          <Link
+            href={newBrandHref}
+            className="group mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-signal px-5 text-[14.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_14px_30px_-14px_var(--color-signal)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-signal-strong active:scale-[0.98]"
+          >
+            <Plus className="h-4 w-4" />
+            Add a brand
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+        </div>
+        <div>
+          <p className="mb-3 text-[10.5px] font-semibold tracking-[0.18em] text-white/45 uppercase">What happens next</p>
+          <BrandPipeline />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** One brand as a scannable row. The whole row opens the brand; menu and button sit above the link. */
+function BrandRow({
+  brand,
+  index,
+  href,
+  resumeHref,
+  orgId,
+  canManage,
+  onDelete,
+}: {
+  brand: Brand;
+  index: number;
+  href: string;
+  resumeHref: string;
+  orgId: string;
+  canManage: boolean;
+  onDelete: () => void;
+}) {
+  return (
+    <li
+      className="animate-rise-in group relative grid grid-cols-1 items-center gap-x-4 gap-y-3 px-4 py-4 transition-colors hover:bg-canvas/60 sm:px-5 lg:grid-cols-[minmax(0,1fr)_136px_84px_auto]"
+      style={{ animationDelay: `${120 + index * 50}ms` }}
+    >
+      <Link href={href} aria-label={`Open ${brand.brand_name}`} className="absolute inset-0" />
+      <div className="pointer-events-none flex min-w-0 items-center gap-3">
+        <BrandMark brand={brand} size="md" />
+        <div className="min-w-0">
+          <p className="truncate text-[14.5px] font-semibold tracking-[-0.01em] text-text">{brand.brand_name}</p>
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12px] text-text-faint">
+            <span className={`inline-flex shrink-0 items-center gap-1.5 font-semibold ${brand.setupIncomplete ? "text-amber" : "text-chart-positive"}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${brand.setupIncomplete ? "bg-amber" : "bg-chart-positive"}`} />
+              {brand.setupIncomplete ? "Needs setup" : "Tracking"}
+            </span>
+            <span aria-hidden>·</span>
+            <span className="truncate">
+              {brand.domain ?? "No website"} · {brand.country}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div className="pointer-events-none hidden items-center -space-x-1 lg:flex" aria-label={`${brand.enabledEngineIds.size} of 5 assistants on`}>
+        {MARKETED_ENGINES.map((id) => {
+          const on = brand.enabledEngineIds.has(id);
+          return (
+            <span
+              key={id}
+              title={`${ENGINE_META[id].label}${on ? "" : " (off)"}`}
+              className={`grid h-7 w-7 place-items-center rounded-full border-2 border-paper bg-canvas ${on ? "" : "opacity-35"}`}
+              style={on ? { boxShadow: `0 0 0 1.5px ${ENGINE_META[id].colorVar}` } : undefined}
+            >
+              <EngineLogo id={id} variant="brand" className="h-3.5 w-3.5 text-text" />
+            </span>
+          );
+        })}
+      </div>
+
+      <div className="pointer-events-none hidden lg:block">
+        <p className="text-[15px] font-bold text-text tabular-nums">{brand.promptCount}</p>
+        <p className="text-[11px] text-text-faint">{brand.promptCount === 1 ? "prompt" : "prompts"}</p>
+      </div>
+
+      <div className="relative z-10 flex items-center justify-between gap-2 lg:justify-end">
+        <span className="pointer-events-none inline-flex items-center gap-1.5 text-[12px] text-text-faint lg:hidden">
+          <MessageSquare className="h-3.5 w-3.5" />
+          {brand.promptCount} {brand.promptCount === 1 ? "prompt" : "prompts"} · {brand.enabledEngineIds.size}/5 assistants
+        </span>
+        <div className="flex items-center gap-1">
+          {brand.setupIncomplete ? (
+            <Link
+              href={resumeHref}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-amber-wash px-3 text-[12.5px] font-semibold text-amber transition-colors hover:bg-amber hover:text-white"
+            >
+              Continue setup
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          ) : (
+            <Link
+              href={href}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-semibold text-text transition-colors hover:bg-paper hover:shadow-[0_0_0_1px_var(--color-line)]"
+            >
+              Open
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          )}
+          <BrandMenu orgId={orgId} brand={brand} canManage={canManage} onDelete={onDelete} />
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function WorkspaceShortcuts({ orgId, billingHref }: { orgId: string; billingHref: string }) {
+  const row = "group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-canvas";
+  const icon = "grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-canvas text-text-muted ring-1 ring-line ring-inset transition-colors group-hover:bg-paper group-hover:text-text";
+  const items = [
+    { href: `/orgs/${orgId}/settings`, title: "Settings & team", body: "Invite people, roles, workspace name", Icon: Settings },
+    { href: billingHref, title: "Plans & billing", body: "Invoices in INR with GST", Icon: CreditCard },
+    { href: "/dashboard", title: "All workspaces", body: "Switch to another client", Icon: LayoutGrid },
+  ];
+  return (
+    <div className="rounded-[22px] border border-line bg-paper/80 p-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur">
+      <p className="px-3 pt-2 pb-1 text-[10px] font-semibold tracking-[0.16em] text-text-faint uppercase">Shortcuts</p>
+      {items.map(({ href, title, body, Icon }) => (
+        <Link key={title} href={href} className={row}>
+          <span className={icon}>
+            <Icon className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[13px] font-medium text-text">{title}</span>
+            <span className="block truncate text-[11.5px] text-text-faint">{body}</span>
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 text-text-faint transition-transform group-hover:translate-x-0.5" />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 export function BrandPicker({
   orgId,
   orgName,
@@ -228,7 +444,6 @@ export function BrandPicker({
   error?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [view, setView] = useState<"grid" | "list">("grid");
   const [deleteTarget, setDeleteTarget] = useState<Brand | null>(null);
   const [confirmText, setConfirmText] = useState("");
 
@@ -238,11 +453,10 @@ export function BrandPicker({
 
   const atLimit = usage.brandsUsed >= usage.brandsMax;
   const promptsLeft = Math.max(0, usage.promptsMax - usage.promptsUsed);
-  const promptShare = usage.promptsMax > 0 ? promptsLeft / usage.promptsMax : 0;
-  const promptColor = promptShare > 0.5 ? "var(--color-chart-positive)" : promptShare > 0.2 ? "var(--color-chart-neutral)" : "var(--color-chart-negative)";
   const planLabel = plan[0].toUpperCase() + plan.slice(1);
   const newBrandHref = `/orgs/${orgId}/projects/new`;
   const billingHref = `/orgs/${orgId}/billing`;
+  const incomplete = brands.filter((b) => b.setupIncomplete).length;
 
   function closeDelete() {
     setDeleteTarget(null);
@@ -262,375 +476,129 @@ export function BrandPicker({
           <>
             <span className="text-text-faint">/</span>
             <span className="max-w-[40vw] truncate text-sm font-medium text-text">{orgName}</span>
-            <span className="rounded-md bg-canvas px-1.5 py-0.5 text-[11px] font-medium capitalize text-text-muted ring-1 ring-line ring-inset">{plan}</span>
           </>
         }
       />
 
-      {/* Landing-style backdrop: engine-colour wash + fading hairline grid. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px]">
-        <div
-          className="absolute inset-0 opacity-[0.12] blur-[90px]"
-          style={{
-            backgroundImage:
-              "radial-gradient(40% 50% at 15% 0%, var(--color-engine-gemini), transparent 60%), radial-gradient(35% 45% at 85% 0%, var(--color-engine-chatgpt), transparent 60%), radial-gradient(40% 50% at 55% 70%, var(--color-engine-grok), transparent 65%)",
-          }}
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-50 [mask-image:radial-gradient(ellipse_70%_60%_at_40%_0%,black,transparent)]" />
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
+        <span className="absolute inset-0 bg-line-grid opacity-[0.04] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+        <span className="animate-workspace-light absolute -top-40 -left-32 h-[34rem] w-[34rem] rounded-full bg-signal/[0.07] blur-[110px]" />
+        <span className="animate-workspace-light-reverse absolute top-[30%] -right-44 h-[30rem] w-[30rem] rounded-full bg-engine-gemini/[0.07] blur-[120px]" />
       </div>
 
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
+      <main className="mx-auto max-w-6xl px-4 pt-6 pb-20 sm:px-6 sm:pt-8">
         {error && (
           <div className="mb-6">
             <ErrorBanner message={error} />
           </div>
         )}
 
-        <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-full px-1 text-[13px] font-medium text-text-muted transition-colors hover:text-text">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          All workspaces
-        </Link>
-
-        {/* Header */}
-        <section className="animate-rise-in mt-4 flex flex-wrap items-end justify-between gap-6">
+        <header className="animate-rise-in flex flex-wrap items-end justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <EntityAvatar name={orgName} size="xl" />
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-[0.16em] text-text-faint uppercase">Workspace · {planLabel}</p>
-              <h1 className="font-display mt-1 flex min-w-0 items-baseline gap-x-[0.25em] text-[32px] leading-[1.05] font-bold tracking-[-0.04em] text-text sm:text-[40px]">
-                {/* pb/-mb keep descenders from being clipped by truncate's overflow. */}
-                <span className="-mb-[0.1em] min-w-0 truncate pb-[0.1em]">{orgName}</span>{" "}
-                <span className="shrink-0 bg-clip-text text-transparent" style={{ backgroundImage: BRAND_GRADIENT }}>
-                  brands
-                </span>
-              </h1>
-              <p className="mt-1.5 text-[15px] text-text-muted">Each brand is tracked across the AI assistants you pick for it.</p>
+              <Link href="/dashboard" className="inline-flex items-center gap-1 font-mono text-[11.5px] text-text-faint transition-colors hover:text-text">
+                <ArrowLeft className="h-3 w-3" />
+                All workspaces
+              </Link>
+              <h1 className="font-display mt-0.5 truncate pb-[0.1em] text-[28px] leading-tight font-bold tracking-[-0.035em] text-text sm:text-[32px]">{orgName}</h1>
+              <p className="text-[13px] text-text-muted">
+                {planLabel} workspace · {usage.brandsUsed} of {usage.brandsMax} {usage.brandsMax === 1 ? "brand" : "brands"}
+                {incomplete > 0 && <span className="text-amber"> · {incomplete} need{incomplete === 1 ? "s" : ""} setup</span>}
+              </p>
             </div>
           </div>
-          <div className="flex flex-col items-start gap-1.5 sm:items-end">
-            {atLimit ? (
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled
-                  title="Your plan's brand limit is reached"
-                  className="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-semibold text-text-faint"
-                >
-                  <Plus className="h-4 w-4" />
-                  New brand
-                </button>
-                <Link
-                  href={billingHref}
-                  className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-text px-5 text-sm font-semibold text-paper shadow-[0_14px_30px_-14px_rgba(23,26,31,0.75)] transition-transform active:scale-[0.98]"
-                >
-                  Upgrade
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </Link>
-              </div>
+          {brands.length > 0 &&
+            (atLimit ? (
+              <Link
+                href={billingHref}
+                className="group inline-flex h-10 items-center gap-1.5 rounded-xl border border-dashed border-line bg-paper/70 px-4 text-[13px] font-semibold text-text-muted transition-colors hover:border-text-faint hover:text-text"
+              >
+                <Plus className="h-4 w-4" />
+                Brand limit reached · Upgrade
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             ) : (
               <Link
                 href={newBrandHref}
-                className="group inline-flex h-11 items-center gap-2 rounded-full bg-text px-5 text-sm font-semibold text-paper shadow-[0_14px_30px_-14px_rgba(23,26,31,0.75)] transition-transform active:scale-[0.98]"
+                className="group inline-flex h-10 items-center gap-2 rounded-xl bg-signal px-4 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_12px_26px_-12px_var(--color-signal)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-signal-strong"
               >
                 <Plus className="h-4 w-4 transition-transform group-hover:rotate-90" />
                 New brand
               </Link>
-            )}
-            {atLimit && <p className="text-[12.5px] text-text-faint">Your plan&apos;s brand limit is reached.</p>}
-          </div>
-        </section>
+            ))}
+        </header>
 
-        {/* Usage */}
-        <section className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <UsageTile label="Brands" delay={60}>
-            <p className="font-display mt-2 text-[26px] leading-none font-bold tracking-tight text-text tabular-nums">
-              {usage.brandsUsed}
-              <span className="text-[15px] font-medium text-text-faint"> / {usage.brandsMax}</span>
-            </p>
-            <Meter value={usage.brandsMax ? usage.brandsUsed / usage.brandsMax : 0} color={atLimit ? "var(--color-chart-neutral)" : "var(--color-engine-gemini)"} />
-          </UsageTile>
-          <UsageTile label="Prompts left" delay={120}>
-            <p className="font-display mt-2 text-[26px] leading-none font-bold tracking-tight text-text tabular-nums">
-              {promptsLeft}
-              <span className="text-[15px] font-medium text-text-faint"> / {usage.promptsMax}</span>
-            </p>
-            <Meter value={promptShare} color={promptColor} />
-          </UsageTile>
-          <UsageTile label="Engines per brand" delay={180}>
-            <p className="font-display mt-2 text-[26px] leading-none font-bold tracking-tight text-text tabular-nums">
-              {Math.min(usage.engineLimit, MARKETED_ENGINES.length)}
-              <span className="text-[15px] font-medium text-text-faint"> of {MARKETED_ENGINES.length}</span>
-            </p>
-            <div className="mt-3 flex items-center gap-1">
-              {MARKETED_ENGINES.map((id, i) => (
-                <span
-                  key={id}
-                  title={ENGINE_META[id].label}
-                  className={`grid h-6 w-6 place-items-center rounded-full border ${i < usage.engineLimit ? "border-line bg-paper" : "border-dashed border-line opacity-35"}`}
-                >
-                  <EngineLogo id={id} variant="brand" className="h-3 w-3 text-text" />
-                </span>
-              ))}
-            </div>
-          </UsageTile>
-          <UsageTile label="Plan" delay={240}>
-            <p className="font-display mt-2 text-[26px] leading-none font-bold tracking-tight text-text">{planLabel}</p>
-            <Link href={billingHref} className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-text-muted transition-colors hover:text-text">
-              <CreditCard className="h-3.5 w-3.5" />
-              Manage billing
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </UsageTile>
-        </section>
-
-        {brands.length === 0 ? (
-          <section className="relative isolate mt-10 overflow-hidden rounded-[28px] border border-line bg-paper px-6 py-14 text-center shadow-[0_40px_80px_-56px_rgba(23,26,31,0.45)]">
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 opacity-[0.14] blur-[60px]"
-              style={{ backgroundImage: "radial-gradient(50% 60% at 50% 0%, var(--color-engine-gemini), transparent 60%)" }}
-            />
-            <span className="mx-auto flex w-fit items-center -space-x-2">
-              {MARKETED_ENGINES.map((id) => (
-                <span key={id} className="grid h-9 w-9 place-items-center rounded-full border border-line bg-paper shadow-[0_6px_14px_-8px_rgba(23,26,31,0.4)]">
-                  <EngineLogo id={id} variant="brand" className="h-4 w-4 text-text" />
-                </span>
-              ))}
-            </span>
-            <h2 className="font-display mt-6 text-[26px] font-bold tracking-[-0.03em] text-text">Track your first brand</h2>
-            <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-text-muted">
-              Add a website and we&apos;ll draft the brand profile, find competitors and ask the AI assistants what they say about it.
-            </p>
-            <Link
-              href={newBrandHref}
-              className="group mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-text px-6 text-[15px] font-semibold text-paper shadow-[0_14px_30px_-14px_rgba(23,26,31,0.75)] transition-transform active:scale-[0.98]"
-            >
-              <Plus className="h-4 w-4" />
-              Add a brand
-            </Link>
-          </section>
-        ) : (
-          <section className="mt-12">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[22px] font-bold tracking-[-0.03em] text-text">
-                Brands <span className="text-text-faint tabular-nums">{brands.length}</span>
-              </h2>
-              <div className="flex w-full items-center gap-2 sm:w-auto">
-                <div className="relative flex-1 sm:w-64 sm:flex-none">
-                  <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-text-faint" />
-                  <input
-                    type="text"
-                    placeholder="Search brands"
-                    aria-label="Search brands"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    className="h-10 w-full rounded-full border border-line bg-paper pr-4 pl-10 text-sm text-text shadow-[0_1px_2px_rgba(0,0,0,0.04)] placeholder:text-text-faint focus:border-text-faint focus:outline-none"
-                  />
-                </div>
-                <div role="group" aria-label="View" className="inline-flex shrink-0 rounded-full border border-line bg-paper p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                  {(
-                    [
-                      { key: "grid", label: "Grid view", icon: LayoutGrid },
-                      { key: "list", label: "List view", icon: List },
-                    ] as const
-                  ).map(({ key, label, icon: Icon }) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setView(key)}
-                      aria-label={label}
-                      aria-pressed={view === key}
-                      className={`grid h-8 w-8 place-items-center rounded-full transition-colors ${view === key ? "bg-text text-paper" : "text-text-faint hover:text-text"}`}
-                    >
-                      <Icon className="h-4 w-4" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {view === "grid" ? (
-              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filtered.map((b, i) => {
-                  const accent = accentFor(b.brand_name);
-                  const flag = flagEmoji(b.country);
-                  return (
-                    <article
-                      key={b.id}
-                      onMouseMove={trackSpotlight}
-                      className="animate-rise-in group relative flex flex-col overflow-hidden surface-panel transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-text-faint/50 hover:shadow-[0_30px_60px_-34px_rgba(23,26,31,0.45)]"
-                      style={{ animationDelay: `${120 + i * 60}ms` }}
-                    >
-                      <div
-                        aria-hidden
-                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                        style={{ background: `radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, ${accent} 12%, transparent), transparent 60%)` }}
-                      />
-                      <div aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: `linear-gradient(90deg, ${accent}, transparent 80%)` }} />
-                      {/* Stretched link: the whole card opens the brand. It sits at z-[1] above the
-                          (pointer-events-none) content; menu and footer sit above it (z-10). */}
-                      <Link href={brandHref(b)} aria-label={`Open ${b.brand_name}`} className="absolute inset-0 z-[1]" />
-
-                      <div className="relative flex items-start gap-3.5 p-5 pb-4">
-                        <BrandMark brand={b} />
-                        <div className="pointer-events-none min-w-0 flex-1">
-                          <p className="truncate text-[17px] font-bold tracking-[-0.02em] text-text">{b.brand_name}</p>
-                          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-text-muted">
-                            <Globe2 className="h-3.5 w-3.5 shrink-0 text-text-faint" />
-                            <span className="truncate">{b.domain ?? "No website"}</span>
-                          </p>
-                        </div>
-                        <BrandMenu orgId={orgId} brand={b} canManage={canManage} onDelete={() => setDeleteTarget(b)} />
-                      </div>
-
-                      <div className="pointer-events-none relative flex flex-wrap items-center gap-2 px-5">
-                        <StatusBadge incomplete={b.setupIncomplete} />
-                        <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[11.5px] font-medium text-text-muted ring-1 ring-line ring-inset">
-                          {flag && <span className="text-[12px] leading-none">{flag}</span>}
-                          {b.country}
-                        </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-canvas px-2 py-0.5 text-[11.5px] font-medium text-text-muted ring-1 ring-line ring-inset tabular-nums">
-                          <MessageSquare className="h-3 w-3" />
-                          {b.promptCount} prompt{b.promptCount === 1 ? "" : "s"}
-                        </span>
-                      </div>
-
-                      <div className="pointer-events-none relative px-5 pt-4 pb-5">
-                        <div className="mb-2 flex items-center justify-between text-[11px] font-semibold tracking-[0.12em] text-text-faint uppercase">
-                          <span>AI assistants</span>
-                          <span className="tabular-nums">{b.enabledEngineIds.size}/5</span>
-                        </div>
-                        <EngineRow enabled={b.enabledEngineIds} />
-                      </div>
-
-                      <div className="pointer-events-auto relative z-10 mt-auto flex items-center justify-between gap-3 border-t border-line bg-canvas/50 px-5 py-3">
-                        {b.setupIncomplete ? (
-                          <>
-                            <span className="text-[12.5px] text-text-muted">Pick up where you left off</span>
-                            <Link
-                              href={resumeHref(b)}
-                              className="group/open inline-flex h-9 items-center gap-1.5 rounded-full bg-amber px-4 text-[13px] font-semibold text-white transition-transform active:scale-[0.98]"
-                            >
-                              Continue setup
-                              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/open:translate-x-0.5" />
-                            </Link>
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-[12.5px] text-text-faint">View visibility, prompts and reports</span>
-                            <Link
-                              href={brandHref(b)}
-                              className="group/open inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-text px-4 text-[13px] font-semibold text-paper shadow-[0_10px_24px_-12px_rgba(23,26,31,0.7)] transition-transform active:scale-[0.98]"
-                            >
-                              Open
-                              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/open:translate-x-0.5 group-hover/open:-translate-y-0.5" />
-                            </Link>
-                          </>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-
-                {!query.trim() &&
-                  (atLimit ? (
-                    <Link
-                      href={billingHref}
-                      className="animate-rise-in group flex min-h-[280px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-line p-6 text-center transition-colors hover:border-text-faint hover:bg-paper/70"
-                      style={{ animationDelay: `${120 + filtered.length * 60}ms` }}
-                    >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-canvas text-text-muted ring-1 ring-line">
-                        <Sparkles className="h-5 w-5" />
-                      </span>
-                      <div>
-                        <p className="text-[15px] font-semibold text-text">Need more brands?</p>
-                        <p className="mt-1 text-[13px] text-text-muted">Your {planLabel.toLowerCase()} plan allows {usage.brandsMax}. Upgrade to add more.</p>
-                      </div>
-                      <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-text">
-                        See plans <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </Link>
-                  ) : (
-                    <Link
-                      href={newBrandHref}
-                      className="animate-rise-in group flex min-h-[280px] flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-line p-6 text-center transition-colors hover:border-text-faint hover:bg-paper/70"
-                      style={{ animationDelay: `${120 + filtered.length * 60}ms` }}
-                    >
-                      <span className="grid h-12 w-12 place-items-center rounded-full bg-text text-paper shadow-[0_14px_30px_-14px_rgba(23,26,31,0.75)] transition-transform group-hover:rotate-90">
-                        <Plus className="h-5 w-5" />
-                      </span>
-                      <div>
-                        <p className="text-[15px] font-semibold text-text">Add a brand</p>
-                        <p className="mt-1 text-[13px] text-text-muted">
-                          {usage.brandsMax - usage.brandsUsed} of {usage.brandsMax} slot{usage.brandsMax === 1 ? "" : "s"} left on your plan.
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-              </div>
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0">
+            {brands.length === 0 ? (
+              <FirstBrandSpotlight orgName={orgName} newBrandHref={newBrandHref} />
             ) : (
-              <div className="mt-5 divide-y divide-line overflow-hidden surface-panel">
-                {filtered.map((b) => (
-                  <div key={b.id} className="relative flex items-center gap-4 px-5 py-4 transition-colors hover:bg-canvas/60">
-                    <Link href={brandHref(b)} aria-label={`Open ${b.brand_name}`} className="absolute inset-0" />
-                    <BrandMark brand={b} size="md" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <p className="truncate font-semibold text-text">{b.brand_name}</p>
-                        <span className="hidden sm:inline-flex">
-                          <StatusBadge incomplete={b.setupIncomplete} />
-                        </span>
-                      </div>
-                      <p className="mt-0.5 truncate text-[13px] text-text-muted">
-                        {b.domain ? `${b.domain} · ` : ""}
-                        {flagEmoji(b.country)} {b.country} · {b.promptCount} prompt{b.promptCount === 1 ? "" : "s"}
-                      </p>
+              <section aria-labelledby="brands-title" className="animate-rise-in overflow-hidden rounded-[24px] border border-line bg-paper shadow-[0_30px_60px_-48px_rgba(23,26,31,0.45)]" style={{ animationDelay: "60ms" }}>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
+                  <h2 id="brands-title" className="text-[16px] font-bold tracking-[-0.02em] text-text">
+                    Brands <span className="font-medium text-text-faint tabular-nums">{brands.length}</span>
+                  </h2>
+                  {brands.length > 4 && (
+                    <div className="relative w-full sm:w-56">
+                      <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-text-faint" />
+                      <input
+                        type="text"
+                        placeholder="Search brands"
+                        aria-label="Search brands"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        className="h-8 w-full rounded-lg border border-line bg-paper pr-3 pl-8 text-[13px] text-text placeholder:text-text-faint focus:border-text-faint focus:outline-none"
+                      />
                     </div>
-                    <span className="hidden items-center -space-x-1.5 md:flex">
-                      {MARKETED_ENGINES.map((id) => (
-                        <span
-                          key={id}
-                          title={ENGINE_META[id].label}
-                          className={`grid h-7 w-7 place-items-center rounded-full border bg-paper ${b.enabledEngineIds.has(id) ? "border-line" : "border-dashed border-line opacity-35"}`}
-                        >
-                          <EngineLogo id={id} variant="brand" className="h-3.5 w-3.5 text-text" />
-                        </span>
-                      ))}
-                    </span>
-                    {b.setupIncomplete ? (
-                      <Link
-                        href={resumeHref(b)}
-                        className="relative z-10 hidden h-8 items-center gap-1 rounded-full bg-amber px-3 text-[12.5px] font-semibold whitespace-nowrap text-white sm:inline-flex"
-                      >
-                        Continue
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    ) : (
-                      <span className="hidden text-text-faint sm:block">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    )}
-                    <BrandMenu orgId={orgId} brand={b} canManage={canManage} onDelete={() => setDeleteTarget(b)} />
+                  )}
+                </div>
+                {filtered.length > 0 ? (
+                  <ul className="divide-y divide-line">
+                    {filtered.map((b, i) => (
+                      <BrandRow
+                        key={b.id}
+                        brand={b}
+                        index={i}
+                        href={brandHref(b)}
+                        resumeHref={resumeHref(b)}
+                        orgId={orgId}
+                        canManage={canManage}
+                        onDelete={() => setDeleteTarget(b)}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="px-6 py-10 text-center">
+                    <p className="text-sm font-semibold text-text">No brands match &quot;{query.trim()}&quot;.</p>
+                    <button type="button" onClick={() => setQuery("")} className="mt-2 text-[13px] font-medium text-text-muted underline decoration-line underline-offset-4 hover:text-text">
+                      Clear search
+                    </button>
                   </div>
-                ))}
-              </div>
+                )}
+                {!atLimit && !query.trim() && (
+                  <Link
+                    href={newBrandHref}
+                    className="group flex items-center gap-3 border-t border-dashed border-line px-4 py-3.5 text-[13px] font-medium text-text-muted transition-colors hover:bg-canvas/60 hover:text-text sm:px-5"
+                  >
+                    <span className="grid h-8 w-8 place-items-center rounded-lg border border-dashed border-line transition-colors group-hover:border-text-faint">
+                      <Plus className="h-3.5 w-3.5 transition-transform group-hover:rotate-90" />
+                    </span>
+                    Add another brand
+                    <span className="ml-auto text-[12px] text-text-faint">
+                      {usage.brandsMax - usage.brandsUsed} of {usage.brandsMax} slots left
+                    </span>
+                  </Link>
+                )}
+              </section>
             )}
+          </div>
 
-            {filtered.length === 0 && query.trim() && (
-              <div className="mt-4 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
-                <Search className="mx-auto h-5 w-5 text-text-faint" />
-                <p className="mt-3 text-sm font-semibold text-text">No brands match &quot;{query.trim()}&quot;.</p>
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="mt-2 text-[13px] font-medium text-text-muted underline decoration-line underline-offset-4 hover:text-text"
-                >
-                  Clear search
-                </button>
-              </div>
-            )}
-          </section>
-        )}
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
+            <CapacityCard planLabel={planLabel} usage={usage} promptsLeft={promptsLeft} billingHref={billingHref} />
+            <WorkspaceShortcuts orgId={orgId} billingHref={billingHref} />
+          </aside>
+        </div>
       </main>
 
       <Modal open={deleteTarget !== null} onClose={closeDelete}>
