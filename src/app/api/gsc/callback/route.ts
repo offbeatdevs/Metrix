@@ -6,7 +6,7 @@ import { requireProjectAccess } from "@/server/auth/action-guards";
 import { SITE_URL } from "@/config/site";
 import { seal } from "@/server/security/secret-box";
 import { exchangeCode, gscConfigured, listSites, pickSite, syncGscConnection } from "@/server/gsc/oauth";
-import { GSC_STATE_COOKIE, readGscState } from "@/server/gsc/state";
+import { GSC_STATE_COOKIE, gscReturnPath, readGscState } from "@/server/gsc/state";
 import { syncKeywordHistory } from "@/server/gsc/keywords";
 
 /**
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   const state = readGscState(store.get(GSC_STATE_COOKIE)?.value, params.get("state"));
   store.delete({ name: GSC_STATE_COOKIE, path: "/api/gsc" });
   if (!state) return NextResponse.redirect(`${SITE_URL}/dashboard`);
-  const back = (status: string) => NextResponse.redirect(`${SITE_URL}/orgs/${state.orgId}/projects/${state.projectId}/prompts/new?tab=gsc&gsc=${status}`);
+  const back = (status: string) => NextResponse.redirect(`${SITE_URL}${gscReturnPath(state.orgId, state.projectId, state.from, status)}`);
 
   if (params.get("error")) return back("denied");
   const code = params.get("code");

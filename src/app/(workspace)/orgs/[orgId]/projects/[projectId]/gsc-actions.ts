@@ -132,7 +132,10 @@ export async function syncGscNow(orgId: string, projectId: string): Promise<{ ok
   return res;
 }
 
-/** Revokes Google's access and removes the connection. Queries already imported stay until replaced. */
+/**
+ * Revokes Google's access, removes the connection and deletes the weekly keyword history. The top-queries
+ * list used for prompt ideas stays (it may come from a CSV upload) and has its own delete button.
+ */
 export async function disconnectGsc(orgId: string, projectId: string): Promise<{ ok: true } | Fail> {
   const auth = await requireAdmin(orgId, projectId);
   if (!auth.ok) return auth;
@@ -144,6 +147,7 @@ export async function disconnectGsc(orgId: string, projectId: string): Promise<{
     } catch {
       // The token may already be invalid; removing the row is what matters.
     }
+    await resetKeywordHistory(db, projectId);
     await db.from("gsc_connections").delete().eq("project_id", projectId);
   }
   paths(orgId, projectId).forEach((p) => revalidatePath(p));

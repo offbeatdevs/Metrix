@@ -147,47 +147,47 @@ function CapacityCard({
   billingHref: string;
 }) {
   const bar = (value: number) => (
-    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
+    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
       <span className="block h-full rounded-full bg-signal transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(2, Math.round(Math.min(1, Math.max(0, value)) * 100))}%` }} />
     </span>
   );
   const engines = Math.min(usage.engineLimit, MARKETED_ENGINES.length);
   return (
-    <div className="animate-rise-in relative isolate overflow-hidden rounded-[22px] bg-ink p-5 text-white shadow-[0_40px_70px_-40px_rgba(23,26,31,0.75)]">
-      <span aria-hidden className="animate-ambient-drift absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-signal/25 blur-[70px]" />
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+    <div className="animate-rise-in relative isolate overflow-hidden rounded-[22px] bg-paper border border-line p-5 text-text shadow-[0_1px_2px_rgba(23,26,31,0.04),0_24px_48px_-36px_rgba(23,26,31,0.35)]">
+      <span aria-hidden className="animate-ambient-drift absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-signal-wash blur-[70px]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-line ring-inset" />
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">Workspace capacity</span>
-        <span className="rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] font-medium text-white/85 ring-1 ring-white/10 ring-inset">{planLabel}</span>
+        <span className="text-[10px] font-semibold tracking-[0.18em] text-text-faint uppercase">Workspace capacity</span>
+        <span className="rounded-full bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-text-muted ring-1 ring-line ring-inset">{planLabel}</span>
       </div>
 
       <div className="mt-5 space-y-4">
         <div>
           <div className="flex items-baseline justify-between text-[12.5px]">
-            <span className="text-white/55">Brands</span>
+            <span className="text-text-muted">Brands</span>
             <span className="font-mono tabular-nums">
               {usage.brandsUsed}
-              <span className="text-white/40"> / {usage.brandsMax}</span>
+              <span className="text-text-faint"> / {usage.brandsMax}</span>
             </span>
           </div>
           {bar(usage.brandsMax ? usage.brandsUsed / usage.brandsMax : 0)}
         </div>
         <div>
           <div className="flex items-baseline justify-between text-[12.5px]">
-            <span className="text-white/55">Prompts left</span>
+            <span className="text-text-muted">Prompts left</span>
             <span className="font-mono tabular-nums">
               {promptsLeft}
-              <span className="text-white/40"> / {usage.promptsMax}</span>
+              <span className="text-text-faint"> / {usage.promptsMax}</span>
             </span>
           </div>
           {bar(usage.promptsMax ? promptsLeft / usage.promptsMax : 0)}
         </div>
         <div>
           <div className="flex items-baseline justify-between text-[12.5px]">
-            <span className="text-white/55">AI assistants per brand</span>
+            <span className="text-text-muted">AI assistants per brand</span>
             <span className="font-mono tabular-nums">
               {engines}
-              <span className="text-white/40"> / {MARKETED_ENGINES.length}</span>
+              <span className="text-text-faint"> / {MARKETED_ENGINES.length}</span>
             </span>
           </div>
           <div className="mt-2.5 flex gap-1.5">
@@ -195,9 +195,9 @@ function CapacityCard({
               <span
                 key={id}
                 title={`${ENGINE_META[id].label}${i < engines ? "" : " (upgrade)"}`}
-                className={`grid h-8 flex-1 place-items-center rounded-lg ${i < engines ? "bg-white" : "bg-white/[0.05] ring-1 ring-white/10 ring-inset"}`}
+                className={`grid h-8 flex-1 place-items-center rounded-lg ${i < engines ? "bg-paper ring-1 ring-line" : "bg-canvas/60 ring-1 ring-line ring-inset opacity-60"}`}
               >
-                <EngineLogo id={id} variant="brand" className={`h-3.5 w-3.5 ${i < engines ? "text-ink" : "text-white/30 opacity-40"}`} />
+                <EngineLogo id={id} variant="brand" className={`h-3.5 w-3.5 ${i < engines ? "text-text" : "text-text-faint opacity-50"}`} />
               </span>
             ))}
           </div>
@@ -206,7 +206,7 @@ function CapacityCard({
 
       <Link
         href={billingHref}
-        className="group mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-white/[0.08] text-[13px] font-semibold text-white ring-1 ring-white/10 transition-colors ring-inset hover:bg-white/[0.12]"
+        className="group mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-canvas text-[13px] font-semibold text-text ring-1 ring-line transition-colors ring-inset hover:bg-canvas"
       >
         <CreditCard className="h-3.5 w-3.5" />
         Manage plan & billing
@@ -232,27 +232,27 @@ function BrandPipeline() {
   }, []);
   return (
     <ol className="relative space-y-2.5">
-      <span aria-hidden className="absolute top-5 bottom-5 left-[19px] w-px bg-white/10" />
+      <span aria-hidden className="absolute top-5 bottom-5 left-[19px] w-px bg-line" />
       {PIPELINE.map((step, i) => {
         const on = i === active;
         const Icon = step.icon;
         return (
           <li
             key={step.title}
-            className={`relative flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors duration-500 ${on ? "bg-white/[0.07] ring-1 ring-white/10 ring-inset" : ""}`}
+            className={`relative flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors duration-500 ${on ? "bg-canvas ring-1 ring-line ring-inset" : ""}`}
           >
-            <span className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-500 ${on ? "bg-signal text-white" : "bg-ink text-white/45 ring-1 ring-white/15"}`}>
+            <span className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-500 ${on ? "bg-signal text-white" : "bg-paper text-text-faint ring-1 ring-line"}`}>
               <Icon className="h-3 w-3" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={`block text-[13px] font-semibold transition-colors duration-500 ${on ? "text-white" : "text-white/55"}`}>{step.title}</span>
-              <span className="block text-[11.5px] text-white/40">{step.body}</span>
+              <span className={`block text-[13px] font-semibold transition-colors duration-500 ${on ? "text-text" : "text-text-muted"}`}>{step.title}</span>
+              <span className="block text-[11.5px] text-text-faint">{step.body}</span>
             </span>
             {i === 2 && (
               <span className="hidden -space-x-1 sm:flex">
                 {MARKETED_ENGINES.map((id) => (
-                  <span key={id} className={`grid h-5 w-5 place-items-center rounded-full bg-white transition-opacity duration-500 ${on ? "opacity-100" : "opacity-40"}`}>
-                    <EngineLogo id={id} variant="brand" className="h-2.5 w-2.5 text-ink" />
+                  <span key={id} className={`grid h-5 w-5 place-items-center rounded-full bg-paper ring-1 ring-line transition-opacity duration-500 ${on ? "opacity-100" : "opacity-40"}`}>
+                    <EngineLogo id={id} variant="brand" className="h-2.5 w-2.5 text-text" />
                   </span>
                 ))}
               </span>
@@ -267,14 +267,14 @@ function BrandPipeline() {
 /** Empty workspace: one dark spotlight with the single next step and what it sets off. */
 function FirstBrandSpotlight({ orgName, newBrandHref }: { orgName: string; newBrandHref: string }) {
   return (
-    <section className="animate-rise-in relative isolate overflow-hidden rounded-[28px] bg-ink text-white shadow-[0_50px_90px_-50px_rgba(23,26,31,0.8)]" style={{ animationDelay: "60ms" }}>
-      <span aria-hidden className="animate-ambient-drift absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-signal/25 blur-[110px]" />
-      <span aria-hidden className="animate-ambient-drift-reverse absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-engine-gemini/20 blur-[110px]" />
+    <section className="animate-rise-in relative isolate overflow-hidden rounded-[28px] bg-paper border border-line text-text shadow-[0_1px_2px_rgba(23,26,31,0.04),0_24px_48px_-36px_rgba(23,26,31,0.35)]" style={{ animationDelay: "60ms" }}>
+      <span aria-hidden className="animate-ambient-drift absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-signal-wash blur-[110px]" />
+      <span aria-hidden className="animate-ambient-drift-reverse absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-engine-gemini/[0.06] blur-[110px]" />
       <span aria-hidden className="absolute inset-0 -z-10 bg-line-grid opacity-[0.06] [mask-image:radial-gradient(70%_80%_at_70%_40%,black,transparent)]" />
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-line ring-inset" />
       <div className="grid items-center gap-8 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_280px] lg:gap-10">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50 uppercase">
+          <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] text-text-faint uppercase">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
@@ -282,9 +282,9 @@ function FirstBrandSpotlight({ orgName, newBrandHref }: { orgName: string; newBr
             Up next
           </p>
           <h2 className="font-display mt-4 max-w-[16ch] text-[30px] leading-[1.05] font-bold tracking-[-0.04em] text-balance sm:text-[40px]">
-            Add the first brand to <span className="text-signal">{orgName}</span>.
+            Add the first brand to <span className="text-signal-strong">{orgName}</span>.
           </h2>
-          <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-pretty text-white/60">
+          <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-pretty text-text-muted">
             Paste a website. We draft the brand profile, find competitors and ask the AI assistants what they say about it. About three minutes.
           </p>
           <Link
@@ -297,7 +297,7 @@ function FirstBrandSpotlight({ orgName, newBrandHref }: { orgName: string; newBr
           </Link>
         </div>
         <div>
-          <p className="mb-3 text-[10.5px] font-semibold tracking-[0.18em] text-white/45 uppercase">What happens next</p>
+          <p className="mb-3 text-[10.5px] font-semibold tracking-[0.18em] text-text-faint uppercase">What happens next</p>
           <BrandPipeline />
         </div>
       </div>

@@ -9,7 +9,15 @@ import { sign, verify } from "@/server/security/secret-box";
 export const GSC_STATE_COOKIE = "vos_gsc_oauth";
 export const GSC_STATE_TTL_MS = 10 * 60_000;
 
-export type GscState = { nonce: string; orgId: string; projectId: string; userId: string; exp: number };
+/** `from` is the page the connect flow started on, so the customer lands back there. */
+export type GscState = { nonce: string; orgId: string; projectId: string; userId: string; exp: number; from?: GscReturnPage };
+export type GscReturnPage = "keywords" | "prompts";
+
+/** Where to send the customer after the Search Console flow; a fixed list, never a URL from the request. */
+export function gscReturnPath(orgId: string, projectId: string, from: GscReturnPage | undefined, status: string): string {
+  const base = `/orgs/${orgId}/projects/${projectId}`;
+  return from === "keywords" ? `${base}/keywords?gsc=${status}` : `${base}/prompts/new?tab=gsc&gsc=${status}`;
+}
 
 /** The HMAC key, or null when GSC_TOKEN_KEY is not set: never sign with a guessable constant. */
 function secret(): string | null {
