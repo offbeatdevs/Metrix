@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { requireProjectAccess } from "@/server/auth/action-guards";
 import { withinRateLimit } from "@/server/security/rate-limit";
 import { createClient } from "@/server/supabase/server";
@@ -9,6 +10,7 @@ import { CSV_MAX_BYTES, parseQueriesCsv } from "@/lib/gsc/csv";
 import { queryToPrompt } from "@/lib/gsc/demand";
 import { saveQueries } from "@/server/gsc/store";
 import { revokeToken, syncGscConnection } from "@/server/gsc/oauth";
+import { resetKeywordHistory, syncKeywordHistory } from "@/server/gsc/keywords";
 import { open as openSealed } from "@/server/security/secret-box";
 import { promptKey, parseSuggestions } from "@/server/prompts/suggest";
 import { INTENT_CATEGORY } from "@/lib/prompts/labels";
@@ -17,7 +19,11 @@ import { categoryForText } from "@/lib/prompts/templates";
 type Fail = { ok: false; error: string };
 const GENERIC = "Something went wrong. Please try again in a moment.";
 
-const paths = (orgId: string, projectId: string) => [`/orgs/${orgId}/projects/${projectId}/prompts`, `/orgs/${orgId}/projects/${projectId}/prompts/new`];
+const paths = (orgId: string, projectId: string) => [
+  `/orgs/${orgId}/projects/${projectId}/prompts`,
+  `/orgs/${orgId}/projects/${projectId}/prompts/new`,
+  `/orgs/${orgId}/projects/${projectId}/keywords`,
+];
 
 const CSV_PERIODS = [28, 90, 180, 365];
 
@@ -107,7 +113,10 @@ export async function chooseGscSite(orgId: string, projectId: string, siteUrl: s
   if (!conn) return { ok: false, error: "Search Console is not connected for this brand." };
   if (!((conn.available_sites as string[]) ?? []).includes(siteUrl)) return { ok: false, error: "That property isn't available to the connected Google account." };
   await db.from("gsc_connections").update({ site_url: siteUrl }).eq("project_id", projectId);
+  // History from another property would mix two sites' numbers, so it is loaded again for the new one.
+  await resetKeywordHistory(db, projectId);
   const res = await syncGscConnection(db, projectId);
+  after(() => syncKeywordHistory(createServiceClient(), projectId));
   paths(orgId, projectId).forEach((p) => revalidatePath(p));
   return res;
 }
@@ -118,6 +127,7 @@ export async function syncGscNow(orgId: string, projectId: string): Promise<{ ok
   if (!access.ok) return { ok: false, error: access.error };
   if (!(await withinRateLimit(`gsc-sync:${projectId}`, 6, 3600))) return { ok: false, error: "Please try again in a little while." };
   const res = await syncGscConnection(createServiceClient(), projectId);
+  after(() => syncKeywordHistory(createServiceClient(), projectId, { force: true }));
   paths(orgId, projectId).forEach((p) => revalidatePath(p));
   return res;
 }

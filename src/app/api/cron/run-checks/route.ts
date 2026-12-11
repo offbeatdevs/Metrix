@@ -9,6 +9,10 @@ import { maybeSendSpendAlerts } from "@/server/spend/alerts";
 import { processActionMeasurements } from "@/server/action-items/measure";
 import { sendMonthlySnapshotEmails } from "@/server/reports/snapshot-email";
 import { syncDueGscConnections } from "@/server/gsc/oauth";
+import { syncDueKeywordHistories } from "@/server/gsc/keywords";
+
+// A first-time keyword backfill makes about 70 Search Console requests per brand.
+export const maxDuration = 300;
 
 // Daily entry point: housekeeping (subscription lapses, payment reminders, trial emails), then the
 // re-measures of shipped actions (src/server/action-items/measure.ts), then the monthly snapshot emails
@@ -35,12 +39,15 @@ export async function POST(request: Request) {
     const proof = await processActionMeasurements(supabase);
     const snapshotEmails = await sendMonthlySnapshotEmails(supabase);
     const gsc = await syncDueGscConnections(supabase);
+    const gscKeywords = await syncDueKeywordHistories(supabase);
+    // Retention: keyword history past 16 months (migration 0095).
+    await supabase.rpc("gsc_keyword_weeks_cleanup");
 
-    const payload = { ranAt: new Date().toISOString(), subscriptions, reminders, trialEmails, proof, snapshotEmails, gsc };
+    const payload = { ranAt: new Date().toISOString(), subscriptions, reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords };
     if (run?.id) {
       await supabase
         .from("cron_runs")
-        .update({ finished_at: new Date().toISOString(), ok: true, summary: { reminders, trialEmails, proof, snapshotEmails, gsc } })
+        .update({ finished_at: new Date().toISOString(), ok: true, summary: { reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords } })
         .eq("id", run.id);
     }
     return NextResponse.json(payload);
