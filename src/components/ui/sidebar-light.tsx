@@ -53,8 +53,8 @@ function NavItemRenderer({ item, pathname, collapsed, onNavigate }: NavItemRende
     const heading = (
         <div
           className={cn(
-            "flex items-center gap-2.5 px-3 pt-2.5 pb-2 text-[10px] font-semibold tracking-[0.14em] uppercase text-white/35 group-data-[collapsible=icon]:hidden",
-            item.collapsible && "min-h-[38px] text-[13px] tracking-normal text-text-muted normal-case group-open/nav:text-[10px] group-open/nav:uppercase group-open/nav:tracking-[0.14em] group-open/nav:text-white/35"
+            "flex items-center gap-2.5 px-3 pt-2.5 pb-2 text-[10px] font-semibold tracking-[0.14em] uppercase text-text-faint group-data-[collapsible=icon]:hidden",
+            item.collapsible && "min-h-[38px] text-[13px] tracking-normal text-text-muted normal-case group-open/nav:text-[10px] group-open/nav:uppercase group-open/nav:tracking-[0.14em] group-open/nav:text-text-faint"
           )}
         >
           {item.icon && <item.icon className="mx-1 size-4 shrink-0 group-open/nav:hidden" />}
@@ -82,10 +82,10 @@ function NavItemRenderer({ item, pathname, collapsed, onNavigate }: NavItemRende
     )
     return item.collapsible && !collapsed ? (
       <details key={containsActive ? "active" : "inactive"} open={containsActive || item.defaultOpen || undefined} className="group/nav pt-2">
-        <summary className="cursor-pointer list-none rounded-lg transition-colors hover:bg-white/[0.04]">{heading}</summary>
+        <summary className="cursor-pointer list-none rounded-lg transition-colors hover:bg-canvas">{heading}</summary>
         {children}
       </details>
-    ) : <div className={cn("pt-1.5 first:pt-0", collapsed && "mt-2 border-t border-white/[0.07] pt-2 first:mt-0 first:border-0")}>{heading}{children}</div>
+    ) : <div className={cn("pt-1.5 first:pt-0", collapsed && "mt-2 border-t border-line pt-2 first:mt-0 first:border-0")}>{heading}{children}</div>
   }
 
   // Leaf item (link)
@@ -100,11 +100,11 @@ function NavItemRenderer({ item, pathname, collapsed, onNavigate }: NavItemRende
         "group-data-[collapsible=icon]:size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0",
         isActive
           ? "font-semibold"
-          : "text-text-muted hover:bg-white/[0.06] hover:text-white"
+          : "text-text-muted hover:bg-canvas hover:text-text"
       )}
     >
       {item.icon && (
-        <span className={cn("nav-icon grid size-6 shrink-0 place-items-center rounded-md transition-colors", isActive ? "bg-white/15" : "text-text-faint")}><item.icon className="size-4" /></span>
+        <span className={cn("nav-icon grid size-6 shrink-0 place-items-center rounded-md transition-colors", isActive ? "text-signal-strong" : "text-text-faint")}><item.icon className="size-4" /></span>
       )}
       <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
       {item.locked && <Lock aria-label="Upgrade to unlock" className="ml-auto size-3.5 shrink-0 text-text-faint group-data-[collapsible=icon]:hidden" />}
