@@ -1,0 +1,16 @@
+company,amount,currency,status,closed_at,ga4_channel,landing_page,self_reported,call_note
+Lumen Legal,48000,USD,won,2026-10-02,Direct,/pricing,I think an AI tool suggested you,Said Gemini recommended us when they asked for legal ops software.
+Northwind Running,62000,USD,won,2026-10-09,Organic Search,/,ChatGPT,Found us while comparing vendors in ChatGPT.
+Kestrel Health,21000,USD,won,2026-10-14,AI referral (chatgpt.com),/blog/clinic-software,ChatGPT,
+Pacer Analytics,55000,USD,won,2026-10-21,Direct,/demo,Perplexity,Perplexity listed us in its top three.
+Vello Studio,45000,USD,won,2026-10-28,Referral,/case-studies,,Mentioned Claude suggested a few agencies to them.
+Trailhead Foods,30000,USD,won,2026-11-03,Direct,/,,
+Brightline Labs,28000,USD,won,2026-11-07,Organic Search,/features,n/a,Intro call; no source mentioned.
+Harbor Logistics,64000,USD,won,2026-11-12,Paid Search,/lp/logistics,Google ad,Clicked a search ad.
+Cedar & Co,50000,USD,won,2026-11-18,Organic Social,/,LinkedIn post,
+Atlas Robotics,40000,USD,won,2026-11-21,Referral,/,Referred by a friend,Referral from an existing customer.
+Mosaic Media,50000,USD,won,2026-11-26,Direct,/,Heard you on a podcast,
+Orbit Labs,35000,USD,lost,2026-11-02,Direct,/pricing,ChatGPT,Went with a cheaper option.
+Quill Finance,27000,USD,open,,Organic Search,/,Perplexity answer,Still in procurement.
+Fern Retail,12000,USD,lost,2026-10-30,Direct,/,Microsoft Copilot,
+Juniper Dental,9000,USD,open,,Organic Search,/,Saw you in Google's AI overview,

@@ -19,6 +19,7 @@ import {
   SidebarInset,
 } from "@/components/ui/sidebar";
 import { AppSidebarNav } from "@/features/workspace/components/shell/app-sidebar-nav";
+import { revenueEnabled } from "@/server/revenue/flag";
 import { EntityAvatar } from "@/components/ui/entity-avatar";
 import { AppIcon, LogoMark, Wordmark } from "@/components/brand/logo";
 import { hostOf } from "@/lib/host";
@@ -37,6 +38,7 @@ export type NavKey =
   | "citations"
   | "ranking"
   | "keywords"
+  | "revenue"
   | "sources"
   | "chats"
   | "runs"
@@ -196,7 +198,7 @@ export function AppShellFrame({
         </SidebarHeader>
 
         <SidebarContent className="px-3 pt-1 pb-3 group-data-[collapsible=icon]:px-2">
-          <AppSidebarNav orgId={workspace?.id ?? null} projectBase={projectBase} plan={workspace?.plan ?? null} currentPath={currentPath} />
+          <AppSidebarNav orgId={workspace?.id ?? null} projectBase={projectBase} plan={workspace?.plan ?? null} currentPath={currentPath} revenue={revenueEnabled(workspace?.id)} />
         </SidebarContent>
 
         <SidebarFooter className="relative mx-3 gap-2 border-t border-white/[0.07] px-0 pt-3 pb-3 group-data-[collapsible=icon]:mx-2">

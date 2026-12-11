@@ -40,8 +40,9 @@ export async function POST(request: Request) {
     const snapshotEmails = await sendMonthlySnapshotEmails(supabase);
     const gsc = await syncDueGscConnections(supabase);
     const gscKeywords = await syncDueKeywordHistories(supabase);
-    // Retention: keyword history past 16 months (migration 0095).
+    // Retention: keyword history past 16 months (0095) and Revenue-tab deal data past 24 months (0096).
     await supabase.rpc("gsc_keyword_weeks_cleanup");
+    await supabase.rpc("revenue_cleanup");
 
     const payload = { ranAt: new Date().toISOString(), subscriptions, reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords };
     if (run?.id) {

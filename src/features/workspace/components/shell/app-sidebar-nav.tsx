@@ -1,13 +1,13 @@
 "use client";
 
-import { Award, Bot, Trophy, Building2, CreditCard, SlidersHorizontal, Eye, FileText, Fingerprint, GitBranch, Globe, History, LayoutGrid, Lightbulb, ListChecks, ListOrdered, ListTodo, MessageSquare, Search, MessagesSquare, PieChart, Quote, ScanSearch, TrendingUp, Users } from "lucide-react";
+import { Award, Bot, Trophy, Building2, CreditCard, SlidersHorizontal, Eye, FileText, Fingerprint, GitBranch, Globe, History, LayoutGrid, Lightbulb, ListChecks, ListOrdered, Banknote, ListTodo, MessageSquare, Search, MessagesSquare, PieChart, Quote, ScanSearch, TrendingUp, Users } from "lucide-react";
 import { SidebarLight, type NavItem } from "@/components/ui/sidebar-light";
 import { useSidebar } from "@/components/ui/sidebar";
 import { strengthsAllowed } from "@/lib/metrics/strengths";
 import { indexAccess } from "@/lib/brand-index/access";
 
 // Icons stay on the client; only workspace and route strings cross the server boundary.
-export function buildNav(orgId: string, projectBase: string | null, plan?: string | null): NavItem[] {
+export function buildNav(orgId: string, projectBase: string | null, plan?: string | null, opts: { revenue?: boolean } = {}): NavItem[] {
   const workspace: NavItem = {
     title: "Manage",
     href: "#",
@@ -27,6 +27,7 @@ export function buildNav(orgId: string, projectBase: string | null, plan?: strin
         { title: "Share of voice", href: `${projectBase}/share-of-voice`, icon: PieChart },
         { title: "Ranking", href: `${projectBase}/ranking`, icon: ListOrdered },
         { title: "Google keywords", href: `${projectBase}/keywords`, icon: Search },
+        ...(opts.revenue ? [{ title: "Revenue", href: `${projectBase}/revenue`, icon: Banknote }] : []),
         { title: "Engines", href: `${projectBase}/engines`, icon: Bot },
       ],
     },
@@ -70,7 +71,7 @@ const ACCOUNT_NAV: NavItem[] = [
   { title: "Plans & billing", href: "/billing", icon: CreditCard },
 ];
 
-export function AppSidebarNav({ orgId, projectBase, plan, currentPath }: { orgId: string | null; projectBase: string | null; plan?: string | null; currentPath?: string }) {
+export function AppSidebarNav({ orgId, projectBase, plan, currentPath, revenue = false }: { orgId: string | null; projectBase: string | null; plan?: string | null; currentPath?: string; revenue?: boolean }) {
   const { state, isMobile, setOpenMobile } = useSidebar();
-  return <SidebarLight items={orgId ? buildNav(orgId, projectBase, plan) : ACCOUNT_NAV} collapsed={state === "collapsed" && !isMobile} onNavigate={() => { if (isMobile) setOpenMobile(false); }} currentPath={currentPath} />;
+  return <SidebarLight items={orgId ? buildNav(orgId, projectBase, plan, { revenue }) : ACCOUNT_NAV} collapsed={state === "collapsed" && !isMobile} onNavigate={() => { if (isMobile) setOpenMobile(false); }} currentPath={currentPath} />;
 }
