@@ -66,6 +66,13 @@ export default function PrivacyPage() {
             path (such as an email address or a long token) are replaced before counting. Both kinds of data are
             kept for a rolling 90 days and you can delete them at any time from the same page.
           </p>
+          <p>
+            If you use the Revenue tab, you can also upload a CSV of closed deals from your CRM. We read it on our server and keep the parsed
+            rows, not the file: company name, deal amount, currency, status, close date, the analytics channel and landing page, and the
+            buyer&apos;s own source answer and sales-call note. We use them only to show which sources your buyers named. These rows are kept
+            for 24 months from upload; uploading a new file replaces the previous one, and workspace owners and admins can delete a
+            brand&apos;s deal data at any time from the Revenue tab. We log who uploaded, viewed, exported, corrected or deleted deal data.
+          </p>
         </section>
 
         <section>

@@ -179,6 +179,21 @@ The **Google keywords** page shows weekly clicks, impressions, CTR and average p
 select gsc_keyword_weeks_cleanup();
 ```
 
+## Revenue tab (migration 0096)
+
+Closed deals uploaded as CSV, classified by the source the buyer named (keyword rules in `src/lib/revenue/detect.ts`, versioned by `RULES_VERSION`), shown next to GA4 channels and per-engine visibility. MVP of "Revenue tab: feature spec".
+
+- Flag: `REVENUE_TAB` = `all`, `off`, or a comma-separated list of workspace (org) ids. Unset means on in development and off in production. The sidebar item, the page, the print page and the report section all respect it.
+- Migration: `0096_revenue_deals.sql` (tables `revenue_uploads`, `revenue_deals`, `revenue_settings`, `revenue_audit`). Members read their own brands; writes are service-role only. One dataset per brand: a new upload replaces the previous one.
+- Limits: 2 MB, 5,000 deals, one currency per file, formula-leading text neutralised, 20 uploads per user per hour. The file itself is never stored.
+- Sample file: `public/samples/revenue-deals-sample.csv` reproduces the spec's acceptance numbers (`tests/revenue.test.ts`).
+- Audit: uploads, page views, print exports, manual corrections and deletions go to `revenue_audit`.
+- Retention: deal data 24 months, audit 36 months. Schedule with the other cleanups:
+
+```sql
+select revenue_cleanup();
+```
+
 ## AI crawler analytics (log upload, migrations 0061 and 0064)
 
 Paid plans can upload a web server or CDN access log on the project's **AI crawlers** page. The app reads the file once as a stream and keeps only counts per day, crawler, page path and response class (2xx to 5xx). It never stores IP addresses, referrers, query strings or the file itself, and crawlers are matched by user-agent name only (every hit is "unverified"). No third-party API is involved.

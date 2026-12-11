@@ -6,6 +6,9 @@ import { DashboardReportView } from "@/features/reports/components/dashboard-rep
 import { ReportsUpgrade } from "@/features/reports/components/reports-upgrade";
 import { reportsAllowed } from "@/lib/reports/plan-gate";
 import { llmCallAllowed } from "@/server/auth/action-guards";
+import { revenueEnabled } from "@/server/revenue/flag";
+import { loadRevenuePage } from "@/server/revenue/page-data";
+import { RevenueReportSection } from "@/features/reports/components/revenue-report-section";
 
 // Server Components render once per request, so this is just a plain
 // timestamp read, not a re-render concern the way it would be in a client
@@ -29,10 +32,12 @@ export default async function DashboardReportPage(props: {
   // Fresh AI analysis only when this member is inside the hourly limit and the monthly spend cap.
   const generate = user ? (await llmCallAllowed(user.id, "report", 6)).ok : false;
 
-  const [data, { data: brandRow }, { data: competitorRows }] = await Promise.all([
+  const [data, { data: brandRow }, { data: competitorRows }, revenue] = await Promise.all([
     getDashboardReportData(supabase, orgId, projectId, project.domain, windowDays, { generate }),
     supabase.from("projects").select("brand_aliases").eq("id", projectId).single(),
     supabase.from("competitors").select("name").eq("project_id", projectId),
+    // Agencies get the Revenue page inside the same branded report when the brand has deal data.
+    revenueEnabled(orgId) ? loadRevenuePage(supabase, projectId, (project.country as string | null) ?? null).catch(() => null) : Promise.resolve(null),
   ]);
 
   const brandNames = [project.brand_name, ...((brandRow?.brand_aliases as string[] | null) ?? [])].filter(
@@ -53,6 +58,11 @@ export default async function DashboardReportPage(props: {
       generatedAt={nowIso()}
     >
       <DashboardReportView data={data} brandNames={brandNames} competitorNames={competitorNames} />
+      {revenue && revenue.deals.length > 0 && (
+        <div className="mt-10">
+          <RevenueReportSection data={revenue} clientName={project.brand_name} breakBefore />
+        </div>
+      )}
     </ReportShell>
   );
 }
