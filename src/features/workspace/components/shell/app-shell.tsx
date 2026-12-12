@@ -38,6 +38,7 @@ export type NavKey =
   | "citations"
   | "ranking"
   | "analytics"
+  | "fix-next"
   | "keywords"
   | "revenue"
   | "sources"
