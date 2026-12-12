@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MousePointerClick, Eye, Percent, ListOrdered, Pin, PinOff, Search } from "lucide-react";
 import { pinKeyword, unpinKeyword } from "@/app/(workspace)/orgs/[orgId]/projects/[projectId]/keywords/actions";
-import { Card, EmptyState, ErrorBanner, Segmented, StatCard } from "@/components/ui/app-kit";
+import { Card, EmptyState, ErrorBanner, Segmented, StatCard, SuccessBanner } from "@/components/ui/app-kit";
 import { LineChart } from "@/components/charts/line-chart";
 import { Sparkline } from "@/components/charts/sparkline";
 import { DeltaChip, secondaryButtonClass } from "@/features/dashboard/components/metric-bits";
@@ -30,6 +30,18 @@ export type KeywordsState =
 const fmt = new Intl.NumberFormat("en-IN");
 const PAGE = 50;
 
+/** Outcome of the Search Console connect flow, passed back as ?gsc=. */
+const CONNECT_STATUS: Record<string, { ok: boolean; text: string }> = {
+  connected: { ok: true, text: "Search Console is connected. 16 months of keyword history is loading; refresh in a minute." },
+  choose_site: { ok: true, text: "Connected. Choose which Search Console property belongs to this brand." },
+  no_sites: { ok: false, text: "That Google account can't see any Search Console properties. Connect with an account that has access to the brand's site." },
+  sync_failed: { ok: false, text: "Connected, but the first sync failed. It will be tried again." },
+  denied: { ok: false, text: "Search Console access wasn't granted, so nothing was connected." },
+  not_admin: { ok: false, text: "Only workspace owners and admins can connect Search Console." },
+  unavailable: { ok: false, text: "Search Console connection isn't set up on this server yet." },
+  error: { ok: false, text: "Something went wrong while connecting. Please try again." },
+};
+
 const STATUS_LABEL: Record<KeywordRow["status"], string | null> = { new: "New", lost: "Lost", up: null, down: null, flat: null };
 
 function niceMax(max: number): number {
@@ -52,7 +64,7 @@ function NotConnected({ orgId, projectId, state }: { orgId: string; projectId: s
             Choose property
           </Link>
         ) : state.configured ? (
-          <a href={`/api/gsc/connect?orgId=${orgId}&projectId=${projectId}`} className="inline-flex h-9 items-center rounded-lg bg-text px-4 text-[13px] font-medium text-paper hover:opacity-90">
+          <a href={`/api/gsc/connect?orgId=${orgId}&projectId=${projectId}&from=keywords`} className="inline-flex h-9 items-center rounded-lg bg-text px-4 text-[13px] font-medium text-paper hover:opacity-90">
             Connect Search Console
           </a>
         ) : (
@@ -219,10 +231,12 @@ function KeywordTable({ orgId, projectId, rows, comparable }: { orgId: string; p
   );
 }
 
-export function KeywordsView({ orgId, projectId, range, state }: { orgId: string; projectId: string; range: KeywordRange; state: KeywordsState }) {
+export function KeywordsView({ orgId, projectId, range, state, status = null }: { orgId: string; projectId: string; range: KeywordRange; state: KeywordsState; status?: string | null }) {
   const router = useRouter();
   const base = `/orgs/${orgId}/projects/${projectId}/keywords`;
+  const notice = status ? CONNECT_STATUS[status] : undefined;
   const header = (
+    <>
     <PageHeader title="Keywords" subtitle="What people search on Google to find you, from your Search Console data.">
       {state.kind === "connected" && (
         <Segmented
@@ -232,6 +246,8 @@ export function KeywordsView({ orgId, projectId, range, state }: { orgId: string
         />
       )}
     </PageHeader>
+    {notice && (notice.ok ? <SuccessBanner message={notice.text} /> : <ErrorBanner message={notice.text} />)}
+    </>
   );
 
   if (state.kind === "not_connected") {

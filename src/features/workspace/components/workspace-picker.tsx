@@ -344,13 +344,13 @@ function PlanPanel({ account, now }: { account: AccountSummary; now: number | nu
   const C = 2 * Math.PI * R;
 
   return (
-    <div className="animate-rise-in relative isolate w-full overflow-hidden rounded-[22px] bg-ink p-5 text-white shadow-[0_40px_70px_-40px_rgba(23,26,31,0.75)]">
-      <span aria-hidden className="animate-ambient-drift absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-signal/25 blur-[70px]" />
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+    <div className="animate-rise-in relative isolate w-full overflow-hidden rounded-[22px] bg-paper border border-line p-5 text-text shadow-[0_1px_2px_rgba(23,26,31,0.04),0_24px_48px_-36px_rgba(23,26,31,0.35)]">
+      <span aria-hidden className="animate-ambient-drift absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-signal-wash blur-[70px]" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-line ring-inset" />
 
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[10px] font-semibold tracking-[0.18em] text-white/45 uppercase">Your plan</span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] font-medium text-white/85 ring-1 ring-white/10 ring-inset">
+        <span className="text-[10px] font-semibold tracking-[0.18em] text-text-faint uppercase">Your plan</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-2.5 py-1 text-[11.5px] font-medium text-text-muted ring-1 ring-line ring-inset">
           <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${toneDot}`} />
           {standing.badge}
         </span>
@@ -360,7 +360,7 @@ function PlanPanel({ account, now }: { account: AccountSummary; now: number | nu
         {credits != null && creditPct != null ? (
           <div className="relative h-[76px] w-[76px] shrink-0">
             <svg viewBox="0 0 76 76" className="h-full w-full -rotate-90" aria-hidden>
-              <circle cx="38" cy="38" r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
+              <circle cx="38" cy="38" r={R} fill="none" stroke="var(--color-line)" strokeWidth="6" />
               <circle
                 cx="38"
                 cy="38"
@@ -377,28 +377,28 @@ function PlanPanel({ account, now }: { account: AccountSummary; now: number | nu
             <span className="absolute inset-0 grid place-items-center text-center">
               <span>
                 <span className="font-display block text-[20px] leading-none font-bold tabular-nums">{formatCredits(credits)}</span>
-                <span className="block text-[9.5px] tracking-[0.08em] text-white/50 uppercase">credits</span>
+                <span className="block text-[9.5px] tracking-[0.08em] text-text-faint uppercase">credits</span>
               </span>
             </span>
           </div>
         ) : null}
         <div className="min-w-0">
           <p className="font-display text-[24px] leading-none font-bold tracking-[-0.03em]">{planName(account.plan)}</p>
-          <p className={`mt-1.5 text-[12.5px] ${standing.tone === "danger" ? "text-red" : "text-white/55"}`}>{standing.detail}</p>
-          {credits != null && <p className="mt-1 text-[11.5px] text-white/40">{creditHint}</p>}
+          <p className={`mt-1.5 text-[12.5px] ${standing.tone === "danger" ? "text-red" : "text-text-muted"}`}>{standing.detail}</p>
+          {credits != null && <p className="mt-1 text-[11.5px] text-text-faint">{creditHint}</p>}
         </div>
       </div>
 
       {account.promptsMax != null && (
-        <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="mt-5 border-t border-line pt-4">
           <div className="flex items-baseline justify-between text-[12.5px]">
-            <span className="text-white/55">Prompts used</span>
+            <span className="text-text-muted">Prompts used</span>
             <span className="font-mono tabular-nums">
-              <span className="text-white">{account.promptsUsed.toLocaleString("en-US")}</span>
-              <span className="text-white/40"> / {account.promptsMax.toLocaleString("en-US")}</span>
+              <span className="text-text">{account.promptsUsed.toLocaleString("en-US")}</span>
+              <span className="text-text-faint"> / {account.promptsMax.toLocaleString("en-US")}</span>
             </span>
           </div>
-          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10">
+          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line">
             <span className="block h-full rounded-full bg-signal transition-[width] duration-1000 ease-out" style={{ width: `${Math.max(promptPct ?? 0, 2)}%` }} />
           </span>
         </div>
@@ -407,7 +407,7 @@ function PlanPanel({ account, now }: { account: AccountSummary; now: number | nu
       <Link
         href={needsAction ? "/billing#plans" : "/billing"}
         className={`group mt-5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition-colors ${
-          needsAction ? "bg-white text-ink hover:bg-white/90" : "bg-white/[0.08] text-white ring-1 ring-white/10 ring-inset hover:bg-white/[0.12]"
+          needsAction ? "bg-signal text-white shadow-[0_8px_18px_-10px_var(--color-signal)] hover:bg-signal-strong" : "bg-canvas text-text ring-1 ring-line ring-inset hover:bg-paper"
         }`}
       >
         {isTrial ? "See plans" : standing.tone === "danger" ? "Renew plan" : "Manage plan & billing"}
@@ -462,8 +462,8 @@ function EngineOrbit({ name, checked }: { name: string; checked: boolean }) {
   const radius = 96;
   return (
     <div className="relative mx-auto grid aspect-square w-full max-w-[260px] place-items-center">
-      <span aria-hidden className="absolute inset-[8%] rounded-full border border-white/10" />
-      <span aria-hidden className="absolute inset-[24%] rounded-full border border-dashed border-white/10" />
+      <span aria-hidden className="absolute inset-[8%] rounded-full border border-line" />
+      <span aria-hidden className="absolute inset-[24%] rounded-full border border-dashed border-line" />
       <span aria-hidden className="absolute inset-[30%] animate-ping rounded-full bg-signal/10 [animation-duration:3s] motion-reduce:animate-none" />
       <div className="absolute inset-0 animate-[spin_40s_linear_infinite] motion-reduce:animate-none">
         {MARKETED_ENGINES.map((id, i) => {
@@ -474,8 +474,8 @@ function EngineOrbit({ name, checked }: { name: string; checked: boolean }) {
               className="absolute top-1/2 left-1/2"
               style={{ transform: `translate(calc(-50% + ${Math.cos(angle) * radius}px), calc(-50% + ${Math.sin(angle) * radius}px))` }}
             >
-              <span className="grid h-10 w-10 animate-[spin_40s_linear_infinite_reverse] place-items-center rounded-full bg-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.6)] motion-reduce:animate-none">
-                <EngineLogo id={id} variant="brand" className="h-[18px] w-[18px] text-ink" />
+              <span className="grid h-10 w-10 animate-[spin_40s_linear_infinite_reverse] place-items-center rounded-full bg-paper ring-1 ring-line shadow-[0_6px_14px_-8px_rgba(23,26,31,0.25)] motion-reduce:animate-none">
+                <EngineLogo id={id} variant="brand" className="h-[18px] w-[18px] text-text" />
               </span>
             </span>
           );
@@ -483,8 +483,8 @@ function EngineOrbit({ name, checked }: { name: string; checked: boolean }) {
       </div>
       <div className="relative flex flex-col items-center gap-2 text-center">
         <EntityAvatar name={name} size="xl" />
-        <span className="max-w-[12ch] truncate text-[12.5px] font-semibold text-white">{name}</span>
-        <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[10.5px] text-white/60 ring-1 ring-white/10 ring-inset">
+        <span className="max-w-[12ch] truncate text-[12.5px] font-semibold text-text">{name}</span>
+        <span className="rounded-full bg-canvas px-2 py-0.5 text-[10.5px] text-text-muted ring-1 ring-line ring-inset">
           {checked ? "Being tracked" : "Visibility: unknown"}
         </span>
       </div>
@@ -516,7 +516,7 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
       eyebrow: "Up next",
       title: (
         <>
-          Find out what AI says about <span className="text-signal">{focus.name.trim()}</span>.
+          Find out what AI says about <span className="text-signal-strong">{focus.name.trim()}</span>.
         </>
       ),
       body: "Add your brand's website. We'll suggest the questions your buyers ask, then check five AI assistants for you.",
@@ -526,7 +526,7 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
       eyebrow: "Up next",
       title: (
         <>
-          Your first report is <span className="text-signal">one click away</span>.
+          Your first report is <span className="text-signal-strong">one click away</span>.
         </>
       ),
       body: "Brand and questions are set. Run a check to see where you appear, who beats you and why.",
@@ -537,11 +537,11 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
       title:
         statusOf(focus.lastCheckAt, now) === "live" ? (
           <>
-            <span className="text-signal">{focus.name.trim()}</span> was checked {formatRelative(focus.lastCheckAt, now).toLowerCase()}.
+            <span className="text-signal-strong">{focus.name.trim()}</span> was checked {formatRelative(focus.lastCheckAt, now).toLowerCase()}.
           </>
         ) : (
           <>
-            Time for a <span className="text-signal">fresh check</span>.
+            Time for a <span className="text-signal-strong">fresh check</span>.
           </>
         ),
       body: "See what changed since the last check, which competitors moved and what to fix next.",
@@ -551,15 +551,15 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
   const CtaIcon = copy.cta.icon;
 
   return (
-    <section className="animate-rise-in relative isolate overflow-hidden rounded-[28px] bg-ink text-white shadow-[0_50px_90px_-50px_rgba(23,26,31,0.8)]" style={{ animationDelay: "60ms" }}>
-      <span aria-hidden className="animate-ambient-drift absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-signal/25 blur-[110px]" />
-      <span aria-hidden className="animate-ambient-drift-reverse absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-engine-gemini/20 blur-[110px]" />
+    <section className="animate-rise-in relative isolate overflow-hidden rounded-[28px] bg-paper border border-line text-text shadow-[0_1px_2px_rgba(23,26,31,0.04),0_24px_48px_-36px_rgba(23,26,31,0.35)]" style={{ animationDelay: "60ms" }}>
+      <span aria-hidden className="animate-ambient-drift absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-signal-wash blur-[110px]" />
+      <span aria-hidden className="animate-ambient-drift-reverse absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-engine-gemini/[0.06] blur-[110px]" />
       <span aria-hidden className="absolute inset-0 -z-10 bg-line-grid opacity-[0.06] [mask-image:radial-gradient(70%_80%_at_70%_40%,black,transparent)]" />
-      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-white/10 ring-inset" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-line ring-inset" />
 
       <div className="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_240px] lg:gap-10">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] text-white/50 uppercase">
+          <p className="inline-flex items-center gap-2 text-[10.5px] font-semibold tracking-[0.18em] text-text-faint uppercase">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-signal" />
@@ -567,7 +567,7 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
             {copy.eyebrow}
           </p>
           <h2 className="font-display mt-4 max-w-[18ch] text-[30px] leading-[1.05] font-bold tracking-[-0.04em] text-balance sm:text-[40px]">{copy.title}</h2>
-          <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-pretty text-white/60">{copy.body}</p>
+          <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-pretty text-text-muted">{copy.body}</p>
           <Link
             href={copy.cta.href}
             className="group mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-signal px-5 text-[14.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_14px_30px_-14px_var(--color-signal)] transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-signal-strong active:scale-[0.98]"
@@ -583,15 +583,15 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
       </div>
 
       {doneCount < steps.length && (
-        <div className="border-t border-white/10 bg-white/[0.03] px-6 py-5 sm:px-8">
+        <div className="border-t border-line bg-canvas/60 px-6 py-5 sm:px-8">
           <div className="flex items-baseline justify-between">
-            <p className="text-[10.5px] font-semibold tracking-[0.18em] text-white/45 uppercase">Your setup</p>
-            <p className="font-mono text-[11px] text-white/45 tabular-nums">
+            <p className="text-[10.5px] font-semibold tracking-[0.18em] text-text-faint uppercase">Your setup</p>
+            <p className="font-mono text-[11px] text-text-faint tabular-nums">
               {doneCount}/{steps.length}
             </p>
           </div>
           <ol className="relative mt-4 grid grid-cols-4 gap-2">
-            <span aria-hidden className="absolute top-3 right-[12.5%] left-[12.5%] h-px bg-white/10" />
+            <span aria-hidden className="absolute top-3 right-[12.5%] left-[12.5%] h-px bg-line" />
             <span
               aria-hidden
               className="absolute top-3 left-[12.5%] h-px origin-left bg-signal transition-[width] duration-1000 ease-out"
@@ -603,13 +603,13 @@ function NextUpCard({ workspaces, now }: { workspaces: Workspace[]; now: number 
                 <li key={step.title} className="relative flex flex-col items-center text-center">
                   <span
                     className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-[10.5px] font-semibold ${
-                      step.done ? "bg-signal text-white" : current ? "bg-white text-ink shadow-[0_0_0_4px_rgba(240,90,54,0.35)]" : "bg-ink text-white/40 ring-1 ring-white/15"
+                      step.done ? "bg-signal text-white" : current ? "bg-paper text-text ring-2 ring-signal/50" : "bg-paper text-text-faint ring-1 ring-line"
                     }`}
                   >
                     {step.done ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
                   </span>
-                  <span className={`mt-2 text-[12px] ${step.done ? "text-white/55" : current ? "font-semibold text-white" : "text-white/40"}`}>{step.title}</span>
-                  <span className="mt-0.5 hidden text-[10.5px] text-white/35 sm:block">{step.body}</span>
+                  <span className={`mt-2 text-[12px] ${step.done ? "text-text-muted" : current ? "font-semibold text-text" : "text-text-faint"}`}>{step.title}</span>
+                  <span className="mt-0.5 hidden text-[10.5px] text-text-faint sm:block">{step.body}</span>
                 </li>
               );
             })}

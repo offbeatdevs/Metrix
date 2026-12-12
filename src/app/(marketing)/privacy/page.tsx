@@ -33,7 +33,7 @@ export default function PrivacyPage() {
     <div className="mx-warm flex min-w-0 flex-1 flex-col">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <LandingHeader />
-      <DocPage eyebrow="Legal" title="Privacy policy" meta={<>Last updated September 2026.</>}>
+      <DocPage eyebrow="Legal" title="Privacy policy" meta={<>Last updated December 2026.</>}>
         <section>
           <h2>What we store</h2>
           <p>
@@ -55,16 +55,51 @@ export default function PrivacyPage() {
         </section>
 
         <section>
+          <h2>Connecting Google Search Console and Google Analytics (optional)</h2>
+          <p>
+            A workspace owner or admin can connect a brand to Google Search Console and to Google Analytics 4 by signing in with
+            Google. We ask only for read-only access (the <code>webmasters.readonly</code> and <code>analytics.readonly</code> scopes),
+            so Metrix can never change anything in your Google accounts. We store the email address of the Google account that
+            connected, the property you chose for the brand, and an access token that is encrypted (AES-256-GCM) with a key kept
+            outside the database. People in your workspace can see which account and property are connected, never the token.
+          </p>
+          <p>
+            <strong>What we read.</strong> From Search Console: the search queries that led to your site, with clicks, impressions and
+            average position per week (the top 1,000 each week plus keywords you pin), and your top 500 queries to suggest prompts.
+            From Google Analytics: daily sessions, engaged sessions, key events and revenue per default channel group and for visits
+            from AI assistants such as ChatGPT or Perplexity, and your top 200 landing pages for the last 28 days. These are totals.
+            We do not read data about individual visitors.
+          </p>
+          <p>
+            <strong>How we use it.</strong> Only to show you these reports for that brand inside Metrix, including in reports you
+            choose to share. We do not sell this data, use it for advertising, use it to train AI models, or share it with anyone
+            except the hosting provider named below. Metrix&apos;s use and transfer of information received from Google APIs adheres to
+            the{" "}
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">
+              Google API Services User Data Policy
+            </a>
+            , including the Limited Use requirements.
+          </p>
+          <p>
+            <strong>How long we keep it.</strong> Weekly and daily figures are kept for 16 months, the same as Google&apos;s own
+            default. Disconnecting a brand revokes our access and deletes its keyword history and its Google Analytics figures. You
+            can also remove our access at any time from your Google account&apos;s{" "}
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
+              third-party access settings
+            </a>
+            .
+          </p>
+        </section>
+
+        <section>
           <h2>Files you upload (optional)</h2>
           <p>
-            We do not connect to your Google account and we do not read your Google Search Console or Analytics
-            data ourselves. If you choose, you can upload two kinds of file for a brand. A Search Console
-            &quot;Queries&quot; export: we keep the query text, clicks, impressions and average position of up to
-            500 queries, to suggest prompts and show a demand column. A web server log of AI crawler visits: we
-            read the file once, keep only counts per day, crawler name, page path and response class, and discard
-            the rest. We never store IP addresses, referrers or query strings from a log, and identifiers that appear inside a page
-            path (such as an email address or a long token) are replaced before counting. Both kinds of data are
-            kept for a rolling 90 days and you can delete them at any time from the same page.
+            Instead of connecting Google, you can upload a Search Console &quot;Queries&quot; export: we keep the query text, clicks,
+            impressions and average position of up to 500 queries, to suggest prompts and show a demand column. You can also upload
+            a web server log of AI crawler visits: we read the file once, keep only counts per day, crawler name, page path and
+            response class, and discard the rest. We never store IP addresses, referrers or query strings from a log, and
+            identifiers that appear inside a page path (such as an email address or a long token) are replaced before counting.
+            Both kinds of data are kept for a rolling 90 days and you can delete them at any time from the same page.
           </p>
           <p>
             If you use the Revenue tab, you can also upload a CSV of closed deals from your CRM. We read it on our server and keep the parsed
@@ -115,8 +150,9 @@ export default function PrivacyPage() {
           <h2>Retention and deletion</h2>
           <p>
             We retain your data for as long as your account is active, so your full check history stays available
-            to you. Deleting a brand from the dashboard permanently removes its competitors, prompts and check
-            history. You can download a copy of a workspace&apos;s data (Workspace settings → Your data) and delete your account there yourself; this
+            to you. Data from connected Google accounts is the exception: it is kept for 16 months and deleted when you disconnect,
+            and closed deals uploaded to the Revenue tab are kept for 24 months. Deleting a brand from the dashboard permanently
+            removes its competitors, prompts, check history and any Google or deal data stored for it. You can download a copy of a workspace&apos;s data (Workspace settings → Your data) and delete your account there yourself; this
             permanently removes your login and every workspace you&apos;re the only member of. For anything else, contact us.
           </p>
         </section>

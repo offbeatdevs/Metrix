@@ -5,7 +5,7 @@ import { KeywordsView, type KeywordsState } from "@/features/dashboard/component
 import { loadKeywordReport } from "@/lib/gsc/keyword-data";
 import { parseKeywordRange, pinLimitFor } from "@/lib/gsc/keywords";
 
-export default async function KeywordsPage(props: { params: Promise<{ orgId: string; projectId: string }>; searchParams: Promise<{ range?: string }> }) {
+export default async function KeywordsPage(props: { params: Promise<{ orgId: string; projectId: string }>; searchParams: Promise<{ range?: string; gsc?: string }> }) {
   const { orgId, projectId } = await props.params;
   const sp = await props.searchParams;
   const range = parseKeywordRange(sp.range);
@@ -40,7 +40,7 @@ export default async function KeywordsPage(props: { params: Promise<{ orgId: str
       breadcrumbs={[{ label: project.brand_name, href: `/orgs/${orgId}/projects/${projectId}` }, { label: "Keywords" }]}
       userEmail={user?.email ?? ""}
     >
-      <KeywordsView orgId={orgId} projectId={projectId} range={range} state={state} />
+      <KeywordsView orgId={orgId} projectId={projectId} range={range} state={state} status={sp.gsc ?? null} />
     </AppShell>
   );
 }
