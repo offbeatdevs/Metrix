@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, BarChart3, Bot, Trophy, Building2, CreditCard, SlidersHorizontal, Eye, FileText, Fingerprint, GitBranch, Globe, History, LayoutGrid, Lightbulb, ListChecks, ListOrdered, Banknote, ListTodo, MessageSquare, Search, MessagesSquare, PieChart, Quote, ScanSearch, TrendingUp, Users } from "lucide-react";
+import { Award, BarChart3, Bot, Wrench, Trophy, Building2, CreditCard, SlidersHorizontal, Eye, FileText, Fingerprint, GitBranch, Globe, History, LayoutGrid, Lightbulb, ListChecks, ListOrdered, Banknote, ListTodo, MessageSquare, Search, MessagesSquare, PieChart, Quote, ScanSearch, TrendingUp, Users } from "lucide-react";
 import { SidebarLight, type NavItem } from "@/components/ui/sidebar-light";
 import { useSidebar } from "@/components/ui/sidebar";
 import { strengthsAllowed } from "@/lib/metrics/strengths";
@@ -42,6 +42,7 @@ export function buildNav(orgId: string, projectBase: string | null, plan?: strin
     },
     {
       title: "Growth", href: "#", icon: TrendingUp, collapsible: true, items: [
+        { title: "What to fix next", href: `${projectBase}/fix-next`, icon: Wrench },
         { title: "Actions", href: `${projectBase}/actions`, icon: ListChecks },
         { title: "Recommendations", href: `${projectBase}/recommendations`, icon: TrendingUp },
         { title: "Improvements", href: `${projectBase}/improvements`, icon: ListTodo },
