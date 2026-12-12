@@ -108,6 +108,12 @@ export default function PrivacyPage() {
             for 24 months from upload; uploading a new file replaces the previous one, and workspace owners and admins can delete a
             brand&apos;s deal data at any time from the Revenue tab. We log who uploaded, viewed, exported, corrected or deleted deal data.
           </p>
+          <p>
+            Instead of a file, an owner or admin can connect HubSpot with a read-only private-app token they create themselves. We store the
+            token encrypted, use it only to read deals (never to change anything in HubSpot), and delete it when you disconnect or delete the
+            brand&apos;s deal data. If you upload call transcripts, we read them once to find a sentence that names an AI assistant and keep
+            only that sentence, not the transcript. You can also choose to store company names as codes instead of readable names.
+          </p>
         </section>
 
         <section>

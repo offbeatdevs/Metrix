@@ -11,6 +11,7 @@ import { sendMonthlySnapshotEmails } from "@/server/reports/snapshot-email";
 import { syncDueGscConnections } from "@/server/gsc/oauth";
 import { syncDueKeywordHistories } from "@/server/gsc/keywords";
 import { syncDueGa4Connections } from "@/server/ga4/sync";
+import { syncDueHubspot } from "@/server/revenue/hubspot";
 
 // A first-time keyword backfill makes about 70 Search Console requests per brand.
 export const maxDuration = 300;
@@ -42,16 +43,17 @@ export async function POST(request: Request) {
     const gsc = await syncDueGscConnections(supabase);
     const gscKeywords = await syncDueKeywordHistories(supabase);
     const ga4 = await syncDueGa4Connections(supabase);
+    const hubspot = await syncDueHubspot(supabase);
     // Retention: keyword history past 16 months (0095) and Revenue-tab deal data past 24 months (0096).
     await supabase.rpc("gsc_keyword_weeks_cleanup");
     await supabase.rpc("revenue_cleanup");
     await supabase.rpc("ga4_cleanup");
 
-    const payload = { ranAt: new Date().toISOString(), subscriptions, reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords, ga4 };
+    const payload = { ranAt: new Date().toISOString(), subscriptions, reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords, ga4, hubspot };
     if (run?.id) {
       await supabase
         .from("cron_runs")
-        .update({ finished_at: new Date().toISOString(), ok: true, summary: { reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords, ga4 } })
+        .update({ finished_at: new Date().toISOString(), ok: true, summary: { reminders, trialEmails, proof, snapshotEmails, gsc, gscKeywords, ga4, hubspot } })
         .eq("id", run.id);
     }
     return NextResponse.json(payload);

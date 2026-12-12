@@ -12,6 +12,8 @@ import { PageHeader } from "@/features/dashboard/components/insight-bits";
 import { ENGINE_META, type EngineId } from "@/config/engines";
 import { SAMPLE_COLUMNS } from "@/lib/revenue/csv";
 import { SOURCES } from "@/lib/revenue/detect";
+import { DataSources } from "@/features/revenue/components/data-sources";
+import { CaptureHelper, QualityPanel } from "@/features/revenue/components/quality-panel";
 import { formatMoney, REVENUE_CAVEAT, SMALL_SAMPLE, SOURCE_TO_ENGINE, type ClassifiedDeal, type Figure, type RevenuePageData } from "@/lib/revenue/report";
 
 const SAMPLE_HREF = "/samples/revenue-deals-sample.csv";
@@ -187,7 +189,7 @@ function Kpi({
   );
 }
 
-function PaidSearch({ orgId, projectId, crmWon, claimed, money }: { orgId: string; projectId: string; crmWon: Figure; claimed: number | null; money: (n: number) => string }) {
+function PaidSearch({ orgId, projectId, crmWon, claimed, money, onOpen }: { orgId: string; projectId: string; crmWon: Figure; claimed: number | null; money: (n: number) => string; onOpen: () => void }) {
   const [value, setValue] = useState(claimed != null ? String(claimed) : "");
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -230,7 +232,15 @@ function PaidSearch({ orgId, projectId, crmWon, claimed, money }: { orgId: strin
         </div>
         <div>
           <dt className="text-[11.5px] text-text-faint">CRM won</dt>
-          <dd className="mt-0.5 text-[15px] font-semibold text-text tabular-nums">{money(crmWon.amount)}</dd>
+          <dd className="mt-0.5 text-[15px] font-semibold text-text tabular-nums">
+            {crmWon.dealIds.length > 0 ? (
+              <button type="button" onClick={onOpen} className="underline decoration-line underline-offset-4 hover:decoration-text">
+                {money(crmWon.amount)}
+              </button>
+            ) : (
+              money(crmWon.amount)
+            )}
+          </dd>
         </div>
         <div>
           <dt className="text-[11.5px] text-text-faint">Difference</dt>
@@ -330,6 +340,11 @@ export function RevenueView({ orgId, projectId, brandName, data, canDelete }: { 
       <div>
         {header}
         <EmptyState orgId={orgId} projectId={projectId} />
+        <div className="mt-5 space-y-4">
+          <p className="text-[13px] font-medium text-text">Or bring deals in another way</p>
+          <DataSources orgId={orgId} projectId={projectId} data={data} canAdmin={canDelete} />
+          <CaptureHelper />
+        </div>
         <p className="mt-6 max-w-3xl text-[12px] leading-relaxed text-text-faint">{REVENUE_CAVEAT}</p>
       </div>
     );
@@ -352,6 +367,7 @@ export function RevenueView({ orgId, projectId, brandName, data, canDelete }: { 
           <p className="mt-2 text-[12px] text-text-faint">A new upload replaces the current deals for this brand.</p>
         </div>
       )}
+      {showUpload && <DataSources orgId={orgId} projectId={projectId} data={data} canAdmin={canDelete} />}
 
       {r.smallSample && (
         <p className="flex items-start gap-2.5 rounded-2xl border border-amber/25 bg-amber-wash/60 px-4 py-3 text-[13px] text-text">
@@ -369,6 +385,8 @@ export function RevenueView({ orgId, projectId, brandName, data, canDelete }: { 
         <Kpi label="Recovered" value={money(r.recovered.amount)} sub="AI deals GA4 filed elsewhere" tone="accent" onOpen={() => open({ key: "recovered", label: "Recovered AI deals" })} />
         <Kpi label="Unknown source" value={money(r.unknown.amount)} sub={`${r.unknown.count} won deals · ${r.blankRate}% had no text`} tone="muted" onOpen={() => open({ key: "unknown", label: "Unknown source" })} />
       </div>
+
+      <QualityPanel quality={data.quality} patterns={data.correctionPatterns} corrections={data.corrections} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <section className={`${panel} overflow-hidden`}>
@@ -467,7 +485,7 @@ export function RevenueView({ orgId, projectId, brandName, data, canDelete }: { 
         </section>
       </div>
 
-      <PaidSearch orgId={orgId} projectId={projectId} crmWon={r.paidSearch.crmWon} claimed={r.paidSearch.claimed} money={money} />
+      <PaidSearch orgId={orgId} projectId={projectId} crmWon={r.paidSearch.crmWon} claimed={r.paidSearch.claimed} money={money} onOpen={() => open({ key: "custom", label: "Paid search deals", ids: r.paidSearch.crmWon.dealIds })} />
 
       {/* Deals */}
       <section ref={tableRef} className={`${panel} scroll-mt-24 overflow-hidden`}>
@@ -513,7 +531,13 @@ export function RevenueView({ orgId, projectId, brandName, data, canDelete }: { 
                   <span className={`font-semibold ${d.isAi ? "text-signal-strong" : d.source === "Unknown" ? "text-text-faint" : "text-text"}`}>{d.source}</span>
                   <span className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-semibold ${CONFIDENCE[d.confidence].className}`}>{CONFIDENCE[d.confidence].label}</span>
                   {d.overridden && <span className="text-[11px] text-text-faint">· corrected by hand</span>}
+                  {d.hasTranscript && <span className="text-[11px] text-text-faint">· found in a call transcript</span>}
                 </p>
+                {data.promptLinks[d.id] && (
+                  <p className="mt-1.5 text-[11.5px] text-text-faint" title="The buyer's words match the topic of this tracked prompt">
+                    Matches your tracked prompt: <span className="font-medium text-text-muted">“{data.promptLinks[d.id].text}”</span>
+                  </p>
+                )}
                 {d.evidence ? (
                   <p className="mt-1 flex gap-1.5 text-[12.5px] leading-snug text-text-muted">
                     <Quote className="mt-0.5 h-3 w-3 shrink-0 text-text-faint" />
@@ -531,6 +555,25 @@ export function RevenueView({ orgId, projectId, brandName, data, canDelete }: { 
           {visible.length === 0 && <li className="px-5 py-10 text-center text-[13px] text-text-muted">No deals in this view.</li>}
         </ul>
       </section>
+
+      {data.promptRevenue.length > 0 && (
+        <section className={`${panel} p-5`}>
+          <p className="text-[14px] font-semibold text-text">Revenue by tracked prompt</p>
+          <p className="mt-1 text-[12.5px] text-text-muted">AI deals whose buyer&apos;s words match the topic of one of your prompts. A match shows the kind of question that brought them, not proof it was that exact prompt.</p>
+          <ul className="mt-3 divide-y divide-line">
+            {data.promptRevenue.map((p) => (
+              <li key={p.prompt.id} className="flex items-center justify-between gap-4 py-2.5 text-[13px]">
+                <span className="min-w-0 truncate text-text">“{p.prompt.text}”</span>
+                <span className="shrink-0 tabular-nums text-text-muted">
+                  {p.deals} {p.deals === 1 ? "deal" : "deals"} · <span className="font-semibold text-text">{money(p.revenue)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <CaptureHelper defaultOpen={!data.quality.enoughText} />
 
       <div className="flex flex-wrap items-start justify-between gap-4 pt-2">
         <p className="max-w-3xl text-[12px] leading-relaxed text-text-faint">{REVENUE_CAVEAT}</p>
