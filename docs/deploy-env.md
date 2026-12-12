@@ -179,6 +179,16 @@ The **Google keywords** page shows weekly clicks, impressions, CTR and average p
 select gsc_keyword_weeks_cleanup();
 ```
 
+## Google Analytics 4 (migration 0097)
+
+Customers connect their own GA4 property per brand on the **Google Analytics** page (Performance). Read-only OAuth with the same Google client as Search Console; each brand stores its own encrypted refresh token.
+
+- Same variables as Search Console: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GSC_TOKEN_KEY`.
+- In Google Cloud: enable the **Google Analytics Data API** and **Google Analytics Admin API**, add the `https://www.googleapis.com/auth/analytics.readonly` scope to the consent screen, and add `{NEXT_PUBLIC_SITE_URL}/api/ga4/callback` as an authorised redirect URI (next to `/api/gsc/callback`).
+- Migration: `0097_ga4.sql` (tables `ga4_connections`, `ga4_channel_days`, `ga4_ai_days`, `ga4_landing_pages`). Members read their own brands (never the token column); writes are service-role only.
+- Sync: on connect, about 16 months load after the redirect (`after()`). The daily cron refreshes the last 7 days for every connected brand (50 per run) and runs `ga4_cleanup()` (16-month retention). Disconnecting revokes Google's access and deletes the brand's GA4 numbers.
+- AI traffic: sessions whose source matches `GA4_AI_SOURCE_REGEX` (`src/lib/ga4/report.ts`) are stored per source and grouped by assistant.
+
 ## Revenue tab (migration 0096)
 
 Closed deals uploaded as CSV, classified by the source the buyer named (keyword rules in `src/lib/revenue/detect.ts`, versioned by `RULES_VERSION`), shown next to GA4 channels and per-engine visibility. MVP of "Revenue tab: feature spec".

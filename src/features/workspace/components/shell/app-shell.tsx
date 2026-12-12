@@ -37,6 +37,7 @@ export type NavKey =
   | "share-of-voice"
   | "citations"
   | "ranking"
+  | "analytics"
   | "keywords"
   | "revenue"
   | "sources"
