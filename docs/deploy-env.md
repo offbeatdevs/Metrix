@@ -189,6 +189,15 @@ Customers connect their own GA4 property per brand on the **Google Analytics** p
 - Sync: on connect, about 16 months load after the redirect (`after()`). The daily cron refreshes the last 7 days for every connected brand (50 per run) and runs `ga4_cleanup()` (16-month retention). Disconnecting revokes Google's access and deletes the brand's GA4 numbers.
 - AI traffic: sessions whose source matches `GA4_AI_SOURCE_REGEX` (`src/lib/ga4/report.ts`) are stored per source and grouped by assistant.
 
+## Revenue tab, phase 2 (migration 0098)
+
+Built without any outside app registration: HubSpot import with a customer-created private-app token, call-transcript upload, hide-company-names, data-quality and corrections panels, deal-to-prompt matching, the capture-the-answer helper and a content check on uploads.
+
+- Migration: `0098_revenue_phase2.sql` (`original_source` and `transcript_note` on `revenue_deals`, `hash_company_names` on `revenue_settings`, table `revenue_crm_connections`). The HubSpot token column is encrypted with `GSC_TOKEN_KEY` and not readable by members.
+- HubSpot: customers create a private app (scopes `crm.objects.deals.read`, `crm.schemas.deals.read`) and paste its token. The daily cron re-imports connected brands (20 per run). Salesforce and the Gong, Fireflies and Zoom APIs need an app registered with that vendor and are not built.
+- Hide company names: codes are HMAC-SHA256 of the lowercased name with a per-brand key derived from `GSC_TOKEN_KEY`; changing that key changes every code.
+- Uploads are refused unless they look like plain text (no executables, archives, documents or binary data). There is no antivirus engine; files are only parsed as text and never stored.
+
 ## Revenue tab (migration 0096)
 
 Closed deals uploaded as CSV, classified by the source the buyer named (keyword rules in `src/lib/revenue/detect.ts`, versioned by `RULES_VERSION`), shown next to GA4 channels and per-engine visibility. MVP of "Revenue tab: feature spec".

@@ -4,7 +4,7 @@
 // Rules are plain keyword patterns, checked in order: AI engines first, then other channels. Bump
 // RULES_VERSION whenever a rule changes, so stored classifications say which rules produced them.
 
-export const RULES_VERSION = "2026-12-11.1";
+export const RULES_VERSION = "2026-12-12.1";
 
 export type Confidence = "high" | "medium" | "low";
 export type Method = "self_reported" | "call_note" | "both" | "manual";
@@ -25,6 +25,11 @@ const RULES: Rule[] = [
   { source: "Copilot", isAi: true, specific: true, pattern: /\bco-?pilot\b|\bbing\s+chat\b/i },
   { source: "Google AI Overview", isAi: true, specific: true, pattern: /\bai\s+overviews?\b|\bai\s+mode\b|\bsge\b/i },
   { source: "Meta AI", isAi: true, specific: true, pattern: /\bmeta\s+ai\b/i },
+  // Assistants buyers in India name: Krutrim and Sarvam are Indian-built; Le Chat is Mistral's assistant.
+  { source: "Krutrim", isAi: true, specific: true, pattern: /\bkrutrim\b/i },
+  { source: "Sarvam", isAi: true, specific: true, pattern: /\bsarvam\b/i },
+  { source: "Le Chat (Mistral)", isAi: true, specific: true, pattern: /\ble\s+chat\b|\bmistral\b/i },
+  { source: "DeepSeek", isAi: true, specific: true, pattern: /\bdeepseek\b/i },
   { source: AI_UNSPECIFIED, isAi: true, pattern: /\b(a\.?i\.?|llm|chat\s?bot|ai\s+(tool|assistant|search|chat))\b/i },
   // Other channels. Paid ads come before Google search, so "Google ad" is an ad.
   { source: "Paid ad", isAi: false, pattern: /\bads?\b|\badvert|\bppc\b|\bsponsored\b|\bpaid\s+(search|social)\b|\bcpc\b/i },

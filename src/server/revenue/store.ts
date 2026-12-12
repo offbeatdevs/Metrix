@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { classify, isAiSource, RULES_VERSION, UNKNOWN } from "@/lib/revenue/detect";
 import type { DealInput } from "@/lib/revenue/csv";
 import type { ClassifiedDeal } from "@/lib/revenue/report";
+import { hashCompany, isHashedCompany } from "@/server/revenue/hash";
 
 // Storage for the Revenue tab. Service-role client: callers authorise the member for the brand first.
 
@@ -22,7 +23,7 @@ export async function audit(db: SupabaseClient, projectId: string, userId: strin
  */
 export async function saveUpload(
   db: SupabaseClient,
-  input: { projectId: string; orgId: string; userId: string; filename: string; currency: string; deals: DealInput[]; skipped: number },
+  input: { projectId: string; orgId: string; userId: string | null; filename: string; currency: string; deals: DealInput[]; skipped: number; hashNames?: boolean },
 ): Promise<{ uploadId: string }> {
   const { data: upload, error } = await db
     .from("revenue_uploads")
@@ -46,7 +47,7 @@ export async function saveUpload(
       project_id: input.projectId,
       upload_id: upload.id,
       external_id: d.externalId,
-      company: d.company,
+      company: input.hashNames ? hashCompany(d.company, input.projectId) : d.company,
       amount: d.amount,
       currency: input.currency,
       status: d.status,
@@ -85,6 +86,8 @@ type DealRow = {
   landing_page: string | null;
   self_reported: string | null;
   call_note: string | null;
+  transcript_note: string | null;
+  original_source: string | null;
   source: string;
   is_ai: boolean;
   confidence: "high" | "medium" | "low";
@@ -98,7 +101,7 @@ export async function loadDeals(db: SupabaseClient, projectId: string): Promise<
   for (let from = 0; ; from += 1000) {
     const { data, error } = await db
       .from("revenue_deals")
-      .select("id, company, amount, status, closed_at, ga4_channel, landing_page, self_reported, call_note, source, is_ai, confidence, evidence, overridden_at")
+      .select("id, company, amount, status, closed_at, ga4_channel, landing_page, self_reported, call_note, transcript_note, original_source, source, is_ai, confidence, evidence, overridden_at")
       .eq("project_id", projectId)
       .order("amount", { ascending: false })
       .range(from, from + 999);
@@ -118,6 +121,9 @@ export async function loadDeals(db: SupabaseClient, projectId: string): Promise<
         evidence: r.evidence,
         overridden: Boolean(r.overridden_at),
         hasText: Boolean(r.self_reported?.trim() || r.call_note?.trim()),
+        originalSource: r.original_source,
+        text: [r.self_reported, r.call_note, r.transcript_note].filter((t) => t?.trim()).join(" · "),
+        hasTranscript: Boolean(r.transcript_note?.trim()),
       });
     }
     if (!data || data.length < 1000) break;
@@ -125,8 +131,10 @@ export async function loadDeals(db: SupabaseClient, projectId: string): Promise<
   return out;
 }
 
-/** A person's correction to one deal's source. Stored as manual, high confidence, with who did it. */
+/** A person's correction to one deal's source. Stored as manual, high confidence, with who did it and what the rules said first. */
 export async function overrideSource(db: SupabaseClient, projectId: string, dealId: string, source: string, userId: string): Promise<boolean> {
+  const { data: before } = await db.from("revenue_deals").select("source, original_source").eq("id", dealId).eq("project_id", projectId).maybeSingle();
+  if (!before) return false;
   const { data, error } = await db
     .from("revenue_deals")
     .update({
@@ -136,6 +144,8 @@ export async function overrideSource(db: SupabaseClient, projectId: string, deal
       method: "manual",
       overridden_by: userId,
       overridden_at: new Date().toISOString(),
+      // Keep the first answer the rules gave, even if the deal is corrected again.
+      original_source: (before.original_source as string | null) ?? (before.source as string),
     })
     .eq("id", dealId)
     .eq("project_id", projectId)
@@ -143,8 +153,38 @@ export async function overrideSource(db: SupabaseClient, projectId: string, deal
   return !error && (data?.length ?? 0) > 0;
 }
 
+/**
+ * Adds an AI mention found in a call transcript to a deal and classifies it again with the excerpt as part of
+ * the call note. A deal a person corrected by hand is left alone.
+ */
+export async function addTranscriptMention(db: SupabaseClient, projectId: string, dealId: string, excerpt: string): Promise<"updated" | "skipped"> {
+  const { data: d } = await db.from("revenue_deals").select("self_reported, call_note, overridden_at").eq("id", dealId).eq("project_id", projectId).maybeSingle();
+  if (!d || d.overridden_at) return "skipped";
+  const c = classify(d.self_reported as string | null, [d.call_note, excerpt].filter(Boolean).join(" "));
+  const { error } = await db
+    .from("revenue_deals")
+    .update({ transcript_note: excerpt.slice(0, 1000), source: c.source, is_ai: c.isAi, confidence: c.confidence, evidence: c.evidence, method: c.method, rules_version: RULES_VERSION })
+    .eq("id", dealId)
+    .eq("project_id", projectId);
+  return error ? "skipped" : "updated";
+}
+
+/** Replaces every readable company name already stored with its code. Irreversible, by design. */
+export async function hashExistingCompanies(db: SupabaseClient, projectId: string): Promise<number> {
+  const { data } = await db.from("revenue_deals").select("id, company").eq("project_id", projectId).limit(5000);
+  let changed = 0;
+  for (const row of (data ?? []) as { id: string; company: string }[]) {
+    if (isHashedCompany(row.company)) continue;
+    const { error } = await db.from("revenue_deals").update({ company: hashCompany(row.company, projectId) }).eq("id", row.id);
+    if (!error) changed++;
+  }
+  return changed;
+}
+
 export async function deleteAllDeals(db: SupabaseClient, projectId: string): Promise<void> {
   const { error } = await db.from("revenue_uploads").delete().eq("project_id", projectId);
   if (error) throw new Error("Could not delete deal data");
   await db.from("revenue_settings").delete().eq("project_id", projectId);
+  // Without the token the daily HubSpot sync would bring the deals straight back.
+  await db.from("revenue_crm_connections").delete().eq("project_id", projectId);
 }

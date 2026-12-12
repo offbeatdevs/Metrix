@@ -1,5 +1,6 @@
 import { isAiChannel, isPaidSearchChannel, UNKNOWN } from "@/lib/revenue/detect";
 import type { DealStatus } from "@/lib/revenue/csv";
+import type { Correction, Quality } from "@/lib/revenue/quality";
 
 // Revenue-tab maths. Pure: takes classified deals (and visibility per engine) and returns every number
 // the page and the printed report show, each with the deal ids behind it so any figure can be opened.
@@ -20,6 +21,12 @@ export type ClassifiedDeal = {
   overridden: boolean;
   /** The deal had a source answer or call note at all (even if no rule matched). */
   hasText: boolean;
+  /** What the rules said before a person corrected the deal; null when it was never corrected. */
+  originalSource: string | null;
+  /** The buyer's answer and the notes joined, for matching against tracked prompts. */
+  text: string;
+  /** An AI mention was found in an uploaded call transcript. */
+  hasTranscript: boolean;
   closedAt: string | null;
   landingPage: string | null;
 };
@@ -144,6 +151,14 @@ export type RevenuePageData = {
   currency: string;
   deals: ClassifiedDeal[];
   report: RevenueReport;
+  quality: Quality;
+  corrections: Correction[];
+  correctionPatterns: { from: string; to: string; count: number }[];
+  /** The tracked prompt each matching AI deal is linked to, by deal id. */
+  promptLinks: Record<string, { id: string; text: string }>;
+  promptRevenue: { prompt: { id: string; text: string }; deals: number; revenue: number }[];
+  settings: { hideCompanyNames: boolean };
+  crm: { provider: "hubspot"; portalId: string | null; lastSyncedAt: string | null; lastError: string | null; dealCount: number; selfReportedProperty: string | null; callNoteProperty: string | null } | null;
 };
 
 /** Formats an amount in the brand's single currency; INR uses Indian grouping. */

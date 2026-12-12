@@ -9,7 +9,7 @@ function classifiedSample(): ClassifiedDeal[] {
   if (!parsed.ok) throw new Error(parsed.error);
   return parsed.deals.map((d, i) => {
     const c = classify(d.selfReported, d.callNote);
-    return { id: String(i), company: d.company, amount: d.amount, status: d.status, ga4Channel: d.ga4Channel, closedAt: d.closedAt, landingPage: d.landingPage, overridden: false, hasText: Boolean(d.selfReported || d.callNote), ...c };
+    return { id: String(i), company: d.company, amount: d.amount, status: d.status, ga4Channel: d.ga4Channel, closedAt: d.closedAt, landingPage: d.landingPage, overridden: false, hasText: Boolean(d.selfReported || d.callNote), originalSource: null, text: [d.selfReported, d.callNote].filter(Boolean).join(" · "), hasTranscript: false, ...c };
   });
 }
 
